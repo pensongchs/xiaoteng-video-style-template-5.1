@@ -18,6 +18,7 @@ const get = (k) => a.find((x) => x.startsWith(`--${k}=`))?.split('=').slice(1).j
 const browserPath = process.env.REMOTION_BROWSER_EXECUTABLE || process.env.REMOTION_BROWSER || (existsSync('.runtime/browser.json') ? JSON.parse(readFileSync('.runtime/browser.json', 'utf8')).path : null);
 const browser = browserPath ? [`--browser-executable=${browserPath}`] : [];
 const comp = get('comp') || 'Style51-Demo';
+let props;
 
 if (a.includes('--no-verify')) {
   console.error('✗ 禁止 --no-verify。5.1 要求 npm run verify 通过后才能渲染；跳过检查的输出不能作为模板风格成片。');
@@ -26,6 +27,11 @@ if (a.includes('--no-verify')) {
 
 try {
   assertArgvProps(a, {comp});
+  props = parsePropsArg(a);
+  if (a.includes('--no-subs')) props.subs = false;
+  if (a.includes('--no-highlight')) props.highlight = false;
+  if (get('palette')) props.palette = get('palette');
+  assertRenderProps(props, {comp});
 } catch (e) {
   console.error('✗ ' + e.message);
   process.exit(1);
@@ -40,15 +46,15 @@ if (episode.previewOnly && !a.includes('--preview') && !a.includes('--studio') &
 }
 
 if (!a.includes('--studio')) {
-  // 先跑播前计划检查（几秒、不渲染）：口播起点入场 / 连线时序 / 卡面出处 / 片头节拍不过，直接拒绝渲染
-  const plan = spawnSync(process.execPath, ['--experimental-strip-types', '--no-warnings', 'scripts/plan-check.mjs'], {stdio: 'inherit'});
-  if (plan.error) throw plan.error;
-  if (plan.status) { console.error('✗ plan:check 未通过，拒绝渲染。先改镜头表（锚点/卡面文字/镜长/版式），不要渲染完再返工。'); process.exit(plan.status); }
-  const check = spawnSync(process.execPath, ['--experimental-strip-types', '--no-warnings', 'scripts/verify.mjs'], {stdio: 'inherit'});
+  const formal = !episode.previewOnly && ['Style50-Demo', 'Style51-Demo'].includes(comp) && !get('frames');
+  const checkArgs = ['--no-warnings', 'scripts/verify.mjs'];
+  if (formal) checkArgs.push('--dom');
+  if (props.palette) checkArgs.push(`--palette=${props.palette}`);
+  const check = spawnSync(process.execPath, checkArgs, {stdio:'inherit'});
   if (check.error) throw check.error;
-  if (check.status) {
+  if (check.status !== 0) {
     console.error('✗ verify 未通过，拒绝渲染。');
-    process.exit(check.status);
+    process.exit(check.status ?? 1);
   }
 }
 
@@ -60,12 +66,6 @@ if (episode.previewOnly && /成片/.test(out) && a.includes('--preview')) {
   process.exit(1);
 }
 const args = ['render', 'src/index.ts', comp, out, '--codec=h264', '--crf=18', '--audio-codec=aac', '--audio-bitrate=192k', ...browser];
-const props = parsePropsArg(a);
-if (a.includes('--no-subs')) props.subs = false;
-if (a.includes('--no-highlight')) props.highlight = false;
-if (get('palette')) props.palette = get('palette');
-try { assertRenderProps(props, {comp}); }
-catch (e) { console.error('✗ ' + e.message); process.exit(1); }
 if (Object.keys(props).length) args.push(`--props=${JSON.stringify(props)}`);
 if (get('frames')) args.push(`--frames=${get('frames')}`);
 const r = remotionCli(args);

@@ -41,6 +41,10 @@ node SKILL_ROOT/scripts/create-project.mjs PROJECT_ROOT
 
 ---
 
+## 跨工具运行
+
+按 [跨工具制作](references/跨工具制作.md) 完成 `episode -- prepare`、真实素材、`episode -- storyboard` 与 `episode -- review`。Codex 优先调用可用的联网和生图工具。使用其他 AI 时保持同一镜头数据和渲染检查。
+
 ## 正片背景与逐句 MG
 
 - **背景按主题切换。** 先按主要论点划段，再选能够原速播完整段的连续实景。一个 MG 组从入场、读卡到收尾都用同一段背景，图卡入场、换图或结论落位时背景继续播放。相邻 MG 组仍在讲同一主题时，可以使用同一素材，从上一组最后一帧的下一帧接播，裁切和亮度保持一致。
@@ -341,11 +345,11 @@ anchors: {r0: '小区', r1: '楼栋', r2: '户型', r3: '成交'}
 ## 9. 制作流程（必须按顺序）
 
 1. 安装与准备：`npm run setup`（Node ≥ 22.18，按 lockfile 安装，不自动升级依赖；字体按 SHA256 下载）。
-2. 把口播音频和字幕放入 `episodes/<期名>/`，执行 `npm run episode -- <期名>`。保留绝对时间码、源播放起点和停顿。
-3. 对每镜做语义匹配，按第 6 节选已登记版式，填写 `src/demo/shots.ts` 与 `episode-plan.json`（需数字的项加 `evidence`）。内容短优先小卡。流程类版式按第 3A 节**逐项**写口播锚点（按口播先后）。
+2. 把口播音频和字幕放入 `episodes/<期名>/`，执行 `npm run episode -- prepare <期名>`。保留绝对时间码、源播放起点和停顿。
+3. 对每镜做语义匹配，按第 6 节选已登记版式，填写 `episode-plan.json`（需数字的项加 `evidence`），运行 `npm run episode -- storyboard`。内容短优先小卡。流程类版式按第 3A 节**逐项**写口播锚点（按口播先后）。
 4. 按第 8 节准备背景视频、生成图和抠图，写入 `public/media/`。
 4b. **写完镜头表先跑 `npm run plan:check`**（第 3D 节：关键词取自口播、卡片口播分句起点入场、连线 A→线→B、镜长放得下、片头一句一拍；纯静态，几秒）。不过就改镜头表，不要渲染完再返工。
-5. 执行 **`npm run verify`**（必要时 `npm run verify -- --dom`）。不通过就修版式 / 文案 / 令牌使用方式，禁止改指纹「过关」。
+5. 执行 **`npm run episode -- review`**，同时检查本期素材、实际图卡与浏览器画面。不通过就修版式 / 文案 / 令牌使用方式，禁止改指纹「过关」。
 6. 检查片头预览（独立 Opening 或约定的片头范围）。
 7. **正片全片 / 代表帧检查**：每镜代表帧、亮底与夜景字幕、卡片入场与连线、片尾分层；同时看 1080p 和缩略图，对照 `previews/current/`。
 8. 检查通过后直接 `npm run render` 导出正式成片。检查完整解码、原声音轨起点、字幕时钟和片头接缝。
@@ -426,9 +430,9 @@ npm run setup
 # 3. 放入口播和字幕（任选一个音频，字幕至少 srt 或 caption json）
 mkdir -p episodes/本期名
 # 将 audio.* 与 *.srt / *.json 拷入该目录
-npm run episode -- 本期名
+npm run episode -- prepare 本期名
 
-# 4. 按本标准第 6 节填写 src/demo/shots.ts 与 episode-plan.json
+# 4. 参考制作任务.json 的版式和素材候选，按第 6 节填写 episode-plan.json
 #    只选 POOL_LAYOUTS 里的 42 款，不要用已退役的纯文字重卡
 #    图片主导镜头 ≥ 1/3（imageFrame3D / imageSwap / imageGrid / imageCutout）
 #    npm run images:plan 列出按口播关键词要生成的图
@@ -438,9 +442,9 @@ npm run episode -- 本期名
 #    背景视频和生成图放入 public/media/ 并登记
 
 # 5. 强制检查（必须通过）
-npm run verify
-# 需要像素级检查时：
-npm run verify -- --dom
+npm run episode -- storyboard
+npm run luma
+npm run episode -- review
 
 # 6. 渲染并检查片头和正片代表帧
 npm run render -- --comp=Opening --out=out/片头预览.mp4
@@ -462,7 +466,7 @@ npm run render -- --out=out/成片.mp4
 | 命令 | 作用 |
 |---|---|
 | `npm run verify` | 一次跑完 TypeScript、风格指纹、颜色守卫、可读性/字阶、卡面内容守卫、约束、定格冻结、顺序与连线、镜头/样例结构。失败则渲染无效。 |
-| `npm run verify -- --dom` | 另做 DOM 实测：选卡池 38 款卡片（5 款小卡 + 33 款图卡/图表/其他；4 款图片组件靠 plan:check 静态几何 + 预览实看），检查越界、字阶、近黑文字、纯文字大玻璃面板、卡面内容守卫（占位字、空大圆大卡、稀疏长条卡、非墨蓝玻璃色的实际渲染填充）、字幕居中。仓库不含 stock 视频，需先 `npm run stock` 或补齐背景后再跑。 |
+| `npm run episode -- review` | 静态检查与本期画面实测。检查正片实际出镜的卡片、真实字幕与布局，导出代表帧到 `out/stills/`。安装样例仍检查其版式画廊。 |
 | `npm run check:readability` | 5.1.1：源码里不得有近黑文字色，色调全深底浅字，小卡不得手写字号（必须取自 `CARD_TYPE`），图表字阶与 `data-viz` 面板齐全。 |
 | `npm run plan:check` | **播前计划检查（3D + 3F，5.1.5）**：只读镜头表 + 口播时间码，静态、几秒、不渲染。口播分句起点入场、连线「A→线→B」时序与镜长、卡面文字出处（无占位字、关键词取自口播）、片头 = 口播第 1 句且 ≤1.5s 一拍、卡面文字适配（≤2 层）、图片组件（kw/prompt）、图文节奏（图 ≥1/3、纯卡连续 ≤2）、饰线同心与动效落位、字幕单行（每组宽 ≤ 1190px）；含自检。`verify` / `render` 先跑它，不通过拒绝。 |
 | `npm run check:cards` | 5.1.2 卡面内容守卫（3C）：色板必须是墨蓝玻璃色（不棕、不纯灰、不实心）；选卡池卡面几何版式与全部样镜无占位字、无空大圆/大卡、无稀疏长条卡；`sceneOf` 拒占位字/未知版式/错卡 id；自带「交付实力」截图错误情形的自检。 |

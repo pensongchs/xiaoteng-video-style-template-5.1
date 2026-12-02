@@ -40,7 +40,10 @@ export const imageSpecs = (layout: string, d: any = {}): {frames: Frame[]; cards
       const im: ImgRef[] = (d.images ?? []).slice(0, 4);
       const F = {key: 'f', x: 96, y: 268, w: 886, h: 600, yaw: 6, img: im[0]};
       const cs = im.map((img, i) => caption(`cap${i}`, img.cap ?? '', img.sub, 1136, 0, (['navy', 'tea', 'champ', 'paper'][i]) as FogTone, 'right', 'M', M.caption));
-      const w = Math.max(...cs.map((c) => c.w)), hh = Math.max(...cs.map((c) => c.h)), gap = 22, total = cs.length * hh + gap * (cs.length - 1);
+      if (!cs.length) return {frames: [], cards: []};
+      const w = Math.max(...cs.map((c) => c.w));
+      const hh = Math.max(...cs.map((c) => c.h), Math.floor(w / 3) + 1);
+      const gap = 22, total = cs.length * hh + gap * (cs.length - 1);
       cs.forEach((c, i) => { c.w = w; c.h = hh; c.y = Math.round(F.y + (F.h - total) / 2 + i * (hh + gap)); });
       return {frames: im.map((img, i) => ({...F, key: `f${i}`, img})), cards: cs};
     }

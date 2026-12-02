@@ -7,6 +7,7 @@ import {existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFil
 import {join, extname} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {ROOT} from './_util.mjs';
+import {probeMedia, videoFiles} from './lib/media-files.mjs';
 import {parseSrt, parseCaptions, cuesFromWords, layoutCue, clean, charTimes} from './lib/subs.mjs';
 process.chdir(ROOT);
 const OUT = join('src', 'demo', 'episode.json');
@@ -29,14 +30,17 @@ export const prepare = (name, {quiet = false} = {}) => {
   const pub = join('public', 'episode'); rmSync(pub, {recursive: true, force: true}); mkdirSync(pub, {recursive: true});
   const ext = extname(audio).toLowerCase(); copyFileSync(join(dir, audio), join(pub, 'audio' + ext));
   // 视频素材时长（给慢放补足用）
-  const clips = {}; const stock = join('public', 'media', 'stock');
-  if (existsSync(stock)) for (const f of readdirSync(stock)) if (/\.(mp4|mov|webm)$/i.test(f)) { const d = probe(join(stock, f)); if (d) clips[`media/stock/${f}`] = d; }
+  const mediaFiles = videoFiles();
+  const clips = Object.fromEntries(mediaFiles.flatMap((src) => {
+    const info = probeMedia(join('public', src));
+    return info?.video && info.duration ? [[src, Math.round(info.duration * 1000)]] : [];
+  }));
   const out = {
     name, audio: `episode/audio${ext}`, audioMs, hasWords: words.length > 0,
     cues: cues.map((c, i) => { const t = clean(c.text); const ct = charTimes({...c, text: t}, words);
       return {i: i + 1, startMs: c.startMs, endMs: c.endMs, text: t, cs: ct.s}; }),
     subs: cues.flatMap((c) => layoutCue(c, words)),
-    clips,
+    clips, videoFiles: mediaFiles,
   };
   writeFileSync(OUT, JSON.stringify(out));
   if (!quiet) console.log(`✓ 本期「${name}」：音频 ${(audioMs / 1000).toFixed(2)}s，${out.cues.length} 句字幕 → ${out.subs.length} 条显示，${words.length ? '有' : '无'}逐词时间 → ${OUT}`);
@@ -47,10 +51,19 @@ export const ensureEpisode = () => {
   let name = 'demo'; let stale = true;
   if (existsSync(OUT)) { try { const j = JSON.parse(readFileSync(OUT, 'utf8')); if(j.previewOnly&&existsSync(join('public',j.audio)))return j;name = j.name || name;
     const dir = join('episodes', name); const t = statSync(OUT).mtimeMs;
-    stale = !existsSync(join('public', j.audio || '')) || readdirSync(dir).some((f) => statSync(join(dir, f)).mtimeMs > t); } catch {} }
+    const videos = videoFiles();
+    stale = !existsSync(join('public', j.audio || '')) || readdirSync(dir).some((f) => statSync(join(dir, f)).mtimeMs > t)
+      || JSON.stringify(j.videoFiles) !== JSON.stringify(videos) || videos.some((src) => statSync(join('public', src)).mtimeMs > t); } catch {} }
   return stale ? prepare(name, {quiet: false}) : JSON.parse(readFileSync(OUT, 'utf8'));
 };
 if (process.argv[1] && process.argv[1].endsWith('episode.mjs')) {
-  const a = process.argv.slice(2).find((x) => !x.startsWith('--'));
-  if (a) prepare(a); else ensureEpisode();
+  const [command, ...rest] = process.argv.slice(2);
+  const stages = {prepare: ['prepare-production.mjs'], media: ['production-media.mjs'], storyboard: ['write-storyboard.mjs'], review: ['verify.mjs', '--dom']};
+  if (Object.hasOwn(stages, command)) {
+    const [script, ...options] = stages[command];
+    const run = spawnSync(process.execPath, [join('scripts', script), ...options, ...rest], {cwd: ROOT, stdio: 'inherit'});
+    if (run.error) throw run.error;
+    process.exitCode = run.status ?? 1;
+  } else if (command && !command.startsWith('--')) prepare(command);
+  else ensureEpisode();
 }

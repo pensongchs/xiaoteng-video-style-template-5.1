@@ -2,17 +2,33 @@
 //   npm run images:plan            → 表格
 //   npm run images:plan -- --json  → JSON（交给生图工具逐条生成，产物放 public/<src> 并登记 public/media/gen/img515/ledger.json）
 // 规则：kw 必须是本镜口播原词；prompt 必须含 kw；写实照片、冷色或中性光、无文字/水印/人脸特写；1280–1600px 长边。
-import {existsSync} from 'node:fs';
-import {resolve} from 'node:path';
 import {SHOTS} from '../src/demo/shots.ts';
 import {IMAGE_LAYOUTS} from '../src/style/layouts.ts';
 import {imageRefsOf} from '../src/images51/specs.ts';
+import {publicFile} from './lib/media-files.mjs';
 
-const root = resolve(import.meta.dirname, '..');
+const image = /\.(?:jpe?g|png|webp|avif)$/i;
 const rows = [];
 for (const s of SHOTS) {
-  if (!IMAGE_LAYOUTS.includes(s.layout)) continue;
-  for (const r of imageRefsOf(s.layout, s.data ?? s)) rows.push({shot: s.id, layout: s.layout, kw: r?.kw ?? '', prompt: r?.prompt ?? '', src: r?.src ?? '', exists: !!r?.src && existsSync(resolve(root, 'public', r.src))});
+  const seen = new Set();
+  const add = ({src = '', kw = '', prompt = ''}, slot) => {
+    if (src && seen.has(src)) return;
+    seen.add(src);
+    rows.push({shot:s.id, layout:s.layout, kw, prompt, src, exists:!!publicFile(src), slot});
+  };
+  if (IMAGE_LAYOUTS.includes(s.layout)) {
+    imageRefsOf(s.layout, s.data ?? s).forEach((ref, i) => add(ref ?? {}, `图${i+1}`));
+    continue;
+  }
+  const walk = (value, slot, text = '', generatedPrompt = '') => {
+    if (typeof value === 'string' && image.test(value)) add({src:value, kw:text, prompt:generatedPrompt}, slot);
+    else if (value && typeof value === 'object') {
+      if (value.video === true) return;
+      const kw = value.kw ?? value.label ?? value.name ?? text;
+      for (const [key, entry] of Object.entries(value)) walk(entry, slot + '.' + key, kw, value.prompt ?? generatedPrompt);
+    }
+  };
+  walk(s.data, 'data');
 }
 if (process.argv.includes('--json')) console.log(JSON.stringify(rows, null, 2));
 else {

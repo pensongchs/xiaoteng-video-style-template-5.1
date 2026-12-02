@@ -7,6 +7,14 @@ import {Readable} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {ROOT} from './_util.mjs';
 const dir = join(ROOT, 'public', 'media', 'stock');
+if (['search', 'fetch'].includes(process.argv[2])) {
+  await import('./production-media.mjs');
+  process.exit(0);
+}
+if (!existsSync(join(dir, 'stock.json'))) {
+  console.log('本模板使用当期素材。运行 npm run episode -- prepare 期名 后，用 npm run stock -- search S01-video 查找背景候选，或使用已取得的授权素材。');
+  process.exit(0);
+}
 const list = JSON.parse(readFileSync(join(dir, 'stock.json'), 'utf8'));
 const force = process.argv.includes('--force');
 let fail = 0;

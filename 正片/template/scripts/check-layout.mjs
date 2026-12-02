@@ -16,6 +16,7 @@ import {openingConfig} from '../src/opening/openingConfig.ts';
 import {durationMsOf} from '../src/opening/openingBeats.ts';
 import {ensureEpisode} from './episode.mjs';
 import {existsSync} from 'node:fs';
+import {foregroundRanges} from './lib/production-checks.mjs';
 import {constraintErrors} from './check-constraints.mjs';
 import {measuredLuma} from '../src/style/measured-luma.ts';
 import {textTreatment} from '../src/style/readability.ts';
@@ -76,7 +77,7 @@ for (const s of SHOTS) {
 const CITIES = '长沙|北京|上海|广州|深圳|杭州|成都|重庆|武汉|南京|西安|天津|苏州|郑州|合肥|青岛|宁波|厦门|福州|济南|昆明|南昌|贵阳|南宁|长春|沈阳|大连|哈尔滨|石家庄|太原|兰州|海口|佛山|东莞|无锡|株洲|湘潭';
 const cityRe = new RegExp(CITIES);
 const textWalk = (o, id, path = '') => { if (!o || typeof o !== 'object') return;
-  for (const [k, v] of Object.entries(o)) { if (k === 'city' || k === 'src' || k === 'character') continue;
+  for (const [k, v] of Object.entries(o)) { if (['city','src','character','anchors','at','subject','prompt','kw'].includes(k)) continue;
     if (typeof v === 'string' && cityRe.test(v)) errs.push(`${id}.${path}${k} 含城市名「${v}」→ 改用 city 字段`); else textWalk(v, id, `${path}${k}.`); } };
 for (const s of SHOTS) textWalk(s, s.id);
 // 4) 字号下限（令牌 + 源码字面量）
@@ -114,23 +115,42 @@ TL.items.forEach((it, i) => { const need = (it.d + (i < TL.items.length - 1 ? 14
 console.log(`静态检查 ${SHOTS.length} 镜，素材 ${seen.size} 个；本期「${EP.name}」音频 ${(EP.audioMs / 1000).toFixed(2)}s → ${TL.total} 帧，${EP.cues.length} 句字幕`);
 // 5) DOM 检查
 if (process.argv.includes('--dom')) {
-  const B = process.env.REMOTION_BROWSER || null; // 可选：自定义 Chrome Headless Shell 路径；不填则由 Remotion 自动下载
+  const config = existsSync('.runtime/browser.json') ? JSON.parse(readFileSync('.runtime/browser.json', 'utf8')) : {};
+  const B = process.env.REMOTION_BROWSER_EXECUTABLE || process.env.REMOTION_BROWSER || config.path || null;
   mkdirSync('out/stills', {recursive: true});
   const {bundle} = await import('@remotion/bundler');
   const {selectComposition, renderStill} = await import('@remotion/renderer');
   const serveUrl = await bundle({entryPoint: 'src/index.ts'});
-  const inputProps = {check: true};
-  const composition = await selectComposition({serveUrl, id: 'Style50-Demo', inputProps, browserExecutable: B});
-  for (const {s, from, d} of TL.items) {
-    const fr = from + d - 1;
-    let got = null;
-    await renderStill({serveUrl, composition, inputProps, frame: fr, output: `out/stills/${s.id}.png`, browserExecutable: B,
-      onBrowserLog: (l) => { const m = l.text.match(new RegExp(`CHECK\\|${s.id}\\|(\\[.*\\])`)); if (m) got = JSON.parse(m[1]); }});
-    if (!got) { errs.push(`${s.id}: 未拿到 DOM 检查结果`); continue; }
-    got.forEach((e) => errs.push(`${s.id}: ${e}`));
-    console.log(`  ${s.id} DOM ${got.length ? '✗ ' + got.length : '✓'}`);
+  const palette = process.argv.find((arg) => arg.startsWith('--palette='))?.slice(10);
+  const inputProps = palette ? {check: true, palette} : {check: true};
+  const composition = await selectComposition({serveUrl, id: 'Style51-Demo', inputProps, browserExecutable: B});
+  const openingEnd = openingConfig.enabled ? F(durationMsOf(openingConfig)) : 0;
+  for (const [index, item] of TL.items.entries()) {
+    const {s, from, d} = item;
+    if (from + d <= openingEnd) continue;
+    const ranges = foregroundRanges(item).map((range) => ({...range, from: Math.max(range.from, openingEnd)})).filter((range) => range.from < range.end);
+    const numbers = new Set([ranges.at(-1)?.end - 1, from + d - 1]);
+    const first = ranges[0];
+    if (first && first.end - first.from >= 36) numbers.add(first.from + 27);
+    for (const anchor of new Set(Object.values(item.anchors))) {
+      const frame = from + anchor + 20;
+      if (ranges.some((range) => frame >= range.from && frame < range.end) &&
+        ![...numbers].some((other) => Math.abs(other - frame) < 10)) numbers.add(frame);
+    }
+    for (const fr of [...numbers].filter(Number.isFinite).sort((a, b) => a - b)) {
+      let got;
+      const visible = ranges.some((range) => fr >= range.from && fr < range.end);
+      const prefix = `CHECK|${s.id}|`;
+      await renderStill({serveUrl, composition, inputProps: visible ? {...inputProps, checkShot: s.id} : inputProps, frame: fr,
+        output: `out/stills/${String(index + 1).padStart(2, '0')}-${fr}.png`, browserExecutable: B,
+        onBrowserLog: (l) => { if (l.text.startsWith(prefix)) got = JSON.parse(l.text.slice(prefix.length)); }});
+      if (!visible) continue;
+      if (!Array.isArray(got)) { errs.push(`${s.id}@${fr}: 未拿到本期画面检查结果`); continue; }
+      got.forEach((e) => errs.push(`${s.id}@${fr}: ${e}`));
+      console.log(`  ${s.id}@${fr} DOM ${got.length ? '✗ ' + got.length : '✓'}`);
+    }
   }
-  // 字幕 DOM：抽 8 句，在句中点出图并检查位置 / 字号 / 溢出
+  // 字幕 DOM：抽查口播句中点，核对位置、字号、单行和溢出。
   const subs = visibleSubs;
   if (openingConfig.enabled) {
     const frame = F(durationMsOf(openingConfig)) - 1;
@@ -138,6 +158,11 @@ if (process.argv.includes('--dom')) {
     await renderStill({serveUrl, composition, inputProps, frame, output: 'out/stills/opening-end.png', browserExecutable: B,
       onBrowserLog: (l) => { if (l.text.startsWith(`SUBCHECK|${frame}|`)) got = l.text.split('|').at(-1); }});
     if (got !== 'null') errs.push('片头末帧应隐藏字幕');
+    const openingMillis = Object.values(openingConfig.timingMs);
+    for (const beat of new Set([0, ...openingMillis.map((ms) => F(ms) + 8)])) {
+      if (beat >= frame) continue;
+      await renderStill({serveUrl, composition, inputProps, frame:beat, output:`out/stills/opening-${beat}.png`, browserExecutable:B});
+    }
   }
   const picks = subs.length ? [...new Set(Array.from({length: 8}, (_, k) => Math.round((k * (subs.length - 1)) / 7)))] : [];
   for (const k of picks) { const c = subs[k]; const fr = F((c.startMs + c.endMs) / 2); let got = null;
@@ -150,7 +175,7 @@ if (process.argv.includes('--dom')) {
     if (Math.abs(cx - SUB.centerX) > 2) errs.push(`${tag}: 字幕中心 ${cx.toFixed(1)} 未对齐 MG 内容区中心 ${SUB.centerX}`);
     if (Array.isArray(got.ink)) got.ink.forEach((c, i) => { if (Math.abs(c - SUB.centerX) > 4) errs.push(`${tag}: 第 ${i + 1} 行文字中心 ${c} 未对齐 MG 内容区中心 ${SUB.centerX}`); });
     if (got.y < SAFE.subtitleTop || got.y + got.h > 1080) errs.push(`${tag}: 纵向超出字幕区 ${Math.round(got.y)}–${Math.round(got.y + got.h)}`);
-    if (got.fs !== SUB.size) errs.push(`${tag}: 字号 ${got.fs}`);
+    if (got.fs !== SUB.size || got.lines !== SUB.lines) errs.push(`${tag}: 字号 ${got.fs} / 行数 ${got.lines}`);
     if (got.over) errs.push(`${tag}: 行内溢出`);
     console.log(`  字幕 #${k + 1} ✓ 中心 ${Math.round(cx)}，y ${Math.round(got.y)}–${Math.round(got.y + got.h)}，宽 ${Math.round(got.w)}`); }
 }

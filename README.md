@@ -6,6 +6,12 @@
 
 **调用本模板前必须阅读并遵守 [AGENTS.md](AGENTS.md)（即《[模板输出约束标准](模板输出约束标准.md)》）。** 风格靠已登记版式、锁定令牌和 `npm run verify` 强制执行，不能重新设计。
 
+## 用于 Codex 和其他 AI
+
+在 Codex 中加载完整的 `xiaoteng-video-style-template-5-1` Skill，调用“小滕视频风格模板5.1”。DeepSeek Harness 可将完整仓库放到工作区的 `.agents/skills/xiaoteng-video-style-template-5-1/` 后加载同名 Skill。Claude Code 可在工作区读取 `CLAUDE.md` 或加载完整 Skill。其他具备文件和终端能力的工具从仓库 `AGENTS.md` 启动。
+
+统一制作入口将口播时间码、版式候选、背景和图片任务传给当前 AI。Codex 优先使用自己的联网和生图工具，其他工具可使用自身能力或内置免密钥素材搜索。所有工具走同一套分镜、画面验收和出片命令。详见[跨工具制作](references/跨工具制作.md)。
+
 ![片头](previews/current/01_5.1.5片头_第1句_关键帧.jpg)
 
 ![图片动效组件](previews/current/06_5.1.5图片动效组件_4款.jpg)

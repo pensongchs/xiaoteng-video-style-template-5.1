@@ -5,13 +5,14 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {ensurePreviewAudio} from './preview-audio.mjs';
+import {ensureEpisode} from './episode.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 process.chdir(root);
 ensurePreviewAudio(root);
 
 // 未配置真实镜头时明确阻断，避免样例与本期口播混用。
-const episode = JSON.parse(readFileSync('src/demo/episode.json', 'utf8'));
+const episode = ensureEpisode();
 const plan = existsSync('episode-plan.json') ? JSON.parse(readFileSync('episode-plan.json', 'utf8')) : null;
 if (!episode.previewOnly && String(plan?.purpose ?? '').includes('安装样例')) {
   console.error('✗ 检测到安装示例镜头与真实口播混用：请按本期口播替换 shots.ts 和 episode-plan.json，再重新运行 verify。');
@@ -37,7 +38,9 @@ const steps = [
   {name: '镜头表/样例结构', cmd: ['--no-warnings', 'scripts/check-layout.mjs']},
 ];
 if (argv.includes('--dom')) {
-  steps.push({name: '卡面 DOM（含占位字/空大圆大卡/稀疏长条卡/非墨蓝玻璃色实测）', cmd: ['--experimental-strip-types', '--no-warnings', 'scripts/cards51-domcheck.mjs']});
+  steps.push(episode.previewOnly
+    ? {name: '版式样例画面', cmd: ['--no-warnings', 'scripts/cards51-domcheck.mjs']}
+    : {name: '本期画面与字幕', cmd: ['--no-warnings', 'scripts/check-layout.mjs', '--dom', ...argv.filter((arg) => arg.startsWith('--palette='))]});
 }
 
 let failed = 0;
@@ -45,7 +48,7 @@ for (const s of steps) {
   console.log(`\n—— ${s.name} ——`);
   const r = spawnSync(process.execPath, s.cmd, {stdio: 'inherit', cwd: root});
   if (r.error) { console.error(r.error); failed++; continue; }
-  if (r.status) { console.error(`✗ ${s.name} 失败`); failed++; }
+  if (r.status !== 0) { console.error(`✗ ${s.name} 失败`); failed++; if (argv.includes('--dom')) break; }
 }
 if (failed) {
   console.error(`\n✗ verify 未通过（${failed} 项）。渲染结果不能视为有效成片，禁止把失败当成风格已对齐。`);

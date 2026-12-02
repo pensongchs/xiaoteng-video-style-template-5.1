@@ -25,6 +25,8 @@ import {buildTimeline, findText, F, ANCHOR_LEAD} from '../src/sync/timeline.ts';
 import {provenanceFaults} from '../src/style/provenance.ts';
 import {openingFaults, durationMsOf} from '../src/opening/openingBeats.ts';
 import {visualRhythmFaults} from './visual-rhythm.mjs';
+import {assetFaults, foregroundFaults} from './lib/production-checks.mjs';
+import {ensureEpisode} from './episode.mjs';
 import {openingConfig} from '../src/opening/openingConfig.ts';
 import {firstSentenceOf} from '../src/opening/openingBeats.ts';
 import {SMALL_LAYOUTS, IMAGE_LAYOUTS} from '../src/style/layouts.ts';
@@ -150,7 +152,7 @@ const errors = []; const warns = [];
 if (!existsSync(resolve(file))) { console.error(`✗ 找不到镜头表 ${file}`); process.exit(1); }
 const plan = loadJson(file); const shots = Array.isArray(plan) ? plan : plan.shots;
 const sample = String(plan?.purpose ?? '').includes('安装样例');
-const ep = loadJson('src/demo/episode.json');
+const ep = ensureEpisode();
 // 1 结构（沿用 check-episode）
 {
   const r = spawnSync(process.execPath, ['--experimental-strip-types', '--no-warnings', 'scripts/check-episode.mjs', file], {encoding: 'utf8'});
@@ -174,6 +176,11 @@ for (const it of tl.items) {
 if (!sample) {
   const openingFrames = openingConfig.enabled ? F(durationMsOf(openingConfig)) : 0;
   for (const e of visualRhythmFaults(tl.items, ep, openingFrames, (src) => existsSync(resolve('public', src)))) errors.push(`画面密度: ${e}`);
+  errors.push(...assetFaults(SHOTS, openingConfig));
+  if (!tl.errors.length) {
+    try { errors.push(...foregroundFaults(tl.items, ep, openingFrames)); }
+    catch (e) { errors.push('逐句 MG：' + e.message); }
+  }
   if (!quiet) {
     const cuts = tl.items.flatMap(({from, visuals}) => visuals.filter(({frame}) => from + frame >= openingFrames));
     const videoCount = new Set(cuts.filter(({media}) => media.video).map(({media}) => media.src)).size;

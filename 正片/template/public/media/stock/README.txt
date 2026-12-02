@@ -1,1 +1,1 @@
-正式背景视频按素材规则检索后放入本目录；仓库不打包 stock 原片。可在工程内运行 npm run stock。
+正式素材存入当期 public/media/。使用 npm run episode -- media search S01-video 查找素材候选，核对原页后用 fetch 下载并登记。

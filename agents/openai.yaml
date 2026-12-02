@@ -1,4 +1,4 @@
 interface:
   display_name: "小滕视频风格模板5.1"
   short_description: "制作小滕5.1风格片头、正片或整片（墨蓝电光、小卡组合、冰蓝字幕）"
-  default_prompt: "使用 $xiaoteng-video-style-template-5-1。先完整阅读仓库根目录 AGENTS.md 与 previews/current 样张，按本期文案、素材和范围制作视频。必须使用已登记版式和 tokens.ts / subtitle-tokens.ts，禁止手写颜色或覆盖令牌；渲染前必须 npm run verify 通过；先提交片头预览和正片审看，用户批准后再导出成片。"
+  default_prompt: "使用 $xiaoteng-video-style-template-5-1。按定版样张导入口播与字幕，运行 npm run episode -- prepare 生成候选。主动获取授权实景，使用可用生图工具完成本期图卡，按真实口播编排 MG，运行 storyboard 和 review，检查本期代表帧后导出。"

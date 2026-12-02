@@ -24,21 +24,12 @@ npm run setup
 然后：
 
 ```bash
-npm run episode -- 本期名
+npm run episode -- prepare 本期名
 ```
 
 ## 选版式并填镜头
 
-新工程镜头表为空。根据本期字幕和原声主动完成镜头表、素材和锚点，再执行检查；不要使用安装示例替代本期内容。
-
-阅读 `AGENTS.md` 第 6 节决策表和第 3B 节。编辑：
-
-- `src/demo/shots.ts`：每镜 `layout`、`at`、`anchors`、`bg`、`data`、`title` / `kicker`
-  - 只选 `POOL_LAYOUTS` 里的 42 款，不要用已退役的纯文字重卡（`quoteStack`、`pitfallBoard` 等 10 款）
-  - 大卡必须有图或图表，纯文字进小卡；卡面不写占位字（示意/占位/标题/文字/示例），大圆大卡不能只有一两个字，长条卡按内容定宽并带图标或补充行（第 3C 节）；户型用随包 `public/media/floorplan/plan_3br2ba`
-  - 不要手写颜色或小卡字号；卡面用浅色字，不用黑字
-  - 流程类版式（stepRail、timeline、dataCluster、noteGroup、riskGroup、floorLadder…）**每一项**都要在 `anchors` 绑口播里说到它的词，按口播先后递增，例如 `anchors: {r0: '小区', r1: '楼栋', r2: '户型', r3: '成交'}`；连线自动在两端卡片停稳后依次长出（AGENTS.md 第 3A 节，`npm run check:sequence`）
-- `episode-plan.json`：与镜头表一致；需要数字的项加 `evidence`
+从 `制作任务.json` 读取自动分句、版式候选和实景／图片关键词。先按主题和真实台词确认每镜构图，再在 `episode-plan.json` 写正式镜头 `id, layout, at, text, anchors, bg, visuals, data`。数据图表登记 `evidence`，流程项逐个绑定真实台词。用户提供的素材优先，缺素材时按[跨工具制作](references/跨工具制作.md)补齐。
 
 内容短时优先：`dataCluster`、`comparePair`、`stepRail`、`riskGroup`、`noteGroup`。有可视化的场景/物件/检查点时用图片组件：`imageFrame3D`、`imageSwap`、`imageGrid`、`imageCutout`（每张图写 `kw` = 本镜口播原词、`prompt` 含 `kw`；`npm run images:plan` 列出要生成的图）。只使用已登记 layout。颜色不要写在镜头数据里。
 
@@ -47,10 +38,12 @@ npm run episode -- 本期名
 ## 检查
 
 ```bash
+npm run episode -- storyboard # 从 JSON 同步镜头表
+npm run luma             # 按实际素材测量背景亮度
 npm run images:plan      # 列出按口播关键词要生成的图（kw / prompt / src / 是否已有）
 npm run plan:check       # 写完镜头表先跑：纯静态、几秒、不渲染（口播分句起点入场 / 连线 A→线→B / 卡面文字取自口播 / 片头 = 第 1 句 / 卡面 ≤2 层字 / 图 ≥1/3 / 饰线同心）
 npm run verify          # 必须通过（含可读性/字阶、卡面内容守卫、大卡放图、退役版式、顺序连线）
-npm run verify -- --dom # 正式交付建议加上；仓库不含 stock，需先 npm run stock 或补齐背景
+npm run episode -- review # 检验本期画面与字幕，代表帧见 out/stills/
 ```
 
 不要改 `style-lock.json` 或 `color-allowlist.json` 来通过检查。检查失败时修的是镜头配置、文案或素材，不是检查本身。
@@ -61,7 +54,7 @@ npm run verify -- --dom # 正式交付建议加上；仓库不含 stock，需先
 # 检查片头预览与正片代表帧
 npm run render -- --comp=Opening --out=out/片头预览.mp4
 npm run stills
-npm run render -- --out=out/正片审看.mp4
+npm run render -- --frames=0-89 --out=out/正片审看.mp4
 
 # 检查通过后正式导出
 npm run render -- --out=out/成片.mp4

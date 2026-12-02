@@ -340,7 +340,7 @@ export const ShotView: React.FC<{s: Shot; dur: number; exampleData?: boolean; an
   const cam = {...camFor(s.layout), move: fx ?? 1};
   // v6：所有 MG 前景到位即停，背景自然运镜保留（含旧版式与 fx 路径）。
   const fgTX = 0, fgTY = 0, fgScale = 1;
-  const body = <BackgroundFrameCtx.Provider value={backgroundFrame}><GlassSceneCtx.Provider value={{bg,cam}}><ReadabilityCtx.Provider value={{bright:(bg.luma ?? .45)>.48}}><AbsoluteFill style={{'--glass-lift':(bg.luma ?? .45)<.3?.35:0, color: COLOR.pearlInk} as React.CSSProperties}>
+  const body = <BackgroundFrameCtx.Provider value={backgroundFrame}><GlassSceneCtx.Provider value={{bg,cam}}><ReadabilityCtx.Provider value={{bright:(bg.luma ?? .45)>.48}}><AbsoluteFill data-shot-content={s.id} style={{'--glass-lift':(bg.luma ?? .45)<.3?.35:0, color: COLOR.pearlInk} as React.CSSProperties}>
     <CamCtx.Provider value={cam}>
       <Backdrop src={bg.src} video={bg.video} blur={bg.blur} dark={bg.dark} trimStart={bg.trim} neutral={!!s.data.hookRhythm} />
     </CamCtx.Provider>
@@ -355,7 +355,8 @@ export const ShotView: React.FC<{s: Shot; dur: number; exampleData?: boolean; an
   </AbsoluteFill></ReadabilityCtx.Provider></GlassSceneCtx.Provider></BackgroundFrameCtx.Provider>;
   // 音画同步：不再提前 1 秒定格（会和口播错位），只在退场转场期间冻结前景
   const freezeAt = dur - 1;
-  const check = !!(getInputProps() as any)?.check && f >= freezeAt;
+  const checkProps = getInputProps() as {check?: boolean; checkShot?: string};
+  const check = checkProps.check && (checkProps.checkShot == null ? f >= freezeAt : checkProps.checkShot === s.id);
   const zones: Record<string, Rect> = {...layoutRects(s.layout, s.data?.steps?.length ?? s.data?.rows?.length ?? 3, {character: /^outro/.test(s.layout) ? s.data?.character !== false : !!s.data?.character, windows: !!s.data?.windows?.length}),
     _kicker: {x: 96, y: 56, w: 1240, h: 36}, _example: {x: 1400, y: 56, w: 232, h: 36}};
   if (usesTitle(s.layout)) zones._title = titleRect();
