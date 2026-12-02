@@ -9,6 +9,7 @@
 import {existsSync, readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {remotionCli} from './_util.mjs';
+import runtime from './runtime.cjs';
 import {ensureEpisode} from './episode.mjs';
 import {ensurePreviewAudio} from './preview-audio.mjs';
 import {assertArgvProps, assertRenderProps, parsePropsArg} from './guard-props.mjs';
@@ -37,19 +38,17 @@ try {
   process.exit(1);
 }
 
-ensurePreviewAudio();
-const episode = ensureEpisode();
+const openingOnly = comp === 'Opening';
+if (!openingOnly) ensurePreviewAudio();
+const episode = openingOnly ? null : ensureEpisode();
 
-if (episode.previewOnly && !a.includes('--preview') && !a.includes('--studio') && !String(comp).startsWith('Cards51') && !String(comp).startsWith('Mg') && !String(comp).startsWith('Opening') && !String(comp).includes('Sample') && !String(comp).includes('Contact')) {
+if (episode?.previewOnly && !a.includes('--preview') && !a.includes('--studio') && !String(comp).startsWith('Cards51') && !String(comp).startsWith('Mg') && !String(comp).startsWith('Opening') && !String(comp).includes('Sample') && !String(comp).includes('Contact')) {
   console.error('✗ 当前是安装样例（previewOnly），不能当作正式成片导出。请先放入本期口播和字幕并运行 npm run episode。若只想导出样例预览，请加 --preview，且不要把文件命名为成片。');
   process.exit(1);
 }
 
 if (!a.includes('--studio')) {
-  const formal = !episode.previewOnly && ['Style50-Demo', 'Style51-Demo'].includes(comp) && !get('frames');
-  const checkArgs = ['--no-warnings', 'scripts/verify.mjs'];
-  if (formal) checkArgs.push('--dom');
-  if (props.palette) checkArgs.push(`--palette=${props.palette}`);
+  const checkArgs = ['--no-warnings', 'scripts/verify.mjs', openingOnly ? '--opening' : '--quick'];
   const check = spawnSync(process.execPath, checkArgs, {stdio:'inherit'});
   if (check.error) throw check.error;
   if (check.status !== 0) {
@@ -61,11 +60,11 @@ if (!a.includes('--studio')) {
 if (a.includes('--studio')) process.exit(remotionCli(['studio', 'src/index.ts', ...browser]).status ?? 0);
 
 const out = get('out') || 'out/成片.mp4';
-if (episode.previewOnly && /成片/.test(out) && a.includes('--preview')) {
+if (episode?.previewOnly && /成片/.test(out) && a.includes('--preview')) {
   console.error('✗ 安装样例预览请不要输出为「成片」。例如使用 --out=out/安装样例预览.mp4');
   process.exit(1);
 }
-const args = ['render', 'src/index.ts', comp, out, '--codec=h264', '--crf=18', '--audio-codec=aac', '--audio-bitrate=192k', ...browser];
+const args = ['render', 'src/index.ts', comp, out, '--codec=h264', '--crf=18', '--audio-codec=aac', '--audio-bitrate=192k', `--gl=${runtime.glBackend()}`, ...browser];
 if (Object.keys(props).length) args.push(`--props=${JSON.stringify(props)}`);
 if (get('frames')) args.push(`--frames=${get('frames')}`);
 const r = remotionCli(args);

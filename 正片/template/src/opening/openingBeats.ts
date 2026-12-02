@@ -21,6 +21,8 @@ export type OpeningLike = {
   vo?: {text: string; startMs?: number; endMs?: number; anchors?: Partial<Record<'focus' | 'turn' | 'verdict', string>>};
   extra?: readonly {ms: number; kw: string; sub?: string; anchor?: string; src: string}[];
 };
+export const isOpeningSubject = (src: string) =>
+  !/(?:^|\/)(?:character\/|xiaoteng[_-])|小[滕腾](?:卡通|形象|头像)/i.test(src.replaceAll('\\', '/'));
 export const durationMsOf = (c: Pick<OpeningLike, 'fps' | 'durationInFrames'>) => Math.round((c.durationInFrames / c.fps) * 1000);
 export const beatsOf = (c: OpeningLike): Beat[] => {
   const a = c.vo?.anchors ?? {};
@@ -39,6 +41,9 @@ export const firstSentenceOf = (copy: string) => (String(copy ?? '').match(/^[^�
 /** phraseMs：给定口播短语，返回它在片头口播里的起点毫秒；firstSentence：本期口播第 1 句原文（有就核对）。 */
 export const openingFaults = (c: OpeningLike, opts: {phraseMs?: (anchor: string) => number | null; firstSentence?: string; firstSentenceMs?: {startMs: number; endMs: number}} = {}): string[] => {
   const errs: string[] = []; const beats = beatsOf(c); const end = durationMsOf(c); const R = OPENING_RULE;
+  if ([...c.cards, ...(c.extra ?? [])].some(({src}) => !isOpeningSubject(src))) {
+    errs.push('片头抠图只使用与首句对应的住宅、空间或物件，请换掉账号人物素材');
+  }
   // 0 片头 = 第 1 句
   const vo = c.vo?.text ?? '';
   if (!vo.trim()) errs.push('片头没有写口播第 1 句（vo.text）');

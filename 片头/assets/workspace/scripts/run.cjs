@@ -13,6 +13,7 @@ try {
     const graphics = '--gl=' + glBackend();
     if (mode === 'studio') run(process.execPath, [cli, 'studio', 'src/index.ts', '--no-open', ...args]);
     else if (mode === 'render') {
+      run(process.execPath, ['--no-warnings', path.join(root, 'scripts/check-opening-beats.mjs')]);
       if (args.length > 1) throw Error('用法：npm run render -- 成片路径.mp4');
       const output = args[0] || 'renders/示例片头.mp4';
       fs.mkdirSync(path.dirname(path.resolve(root, output)), {recursive: true});

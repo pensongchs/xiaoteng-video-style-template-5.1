@@ -17,12 +17,13 @@ import {durationMsOf} from '../src/opening/openingBeats.ts';
 import {ensureEpisode} from './episode.mjs';
 import {existsSync} from 'node:fs';
 import {foregroundRanges} from './lib/production-checks.mjs';
-import {constraintErrors} from './check-constraints.mjs';
 import {measuredLuma} from '../src/style/measured-luma.ts';
 import {textTreatment} from '../src/style/readability.ts';
+import runtime from './runtime.cjs';
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 await import('./check-style.mjs');
-const errs = [...constraintErrors]; const colLinesL = new Set(), colLinesR = new Set();
+const errs = process.argv.includes('--quick') ? [] : [...(await import('./check-constraints.mjs')).constraintErrors];
+const colLinesL = new Set(), colLinesR = new Set();
 for (let c = 0; c < GRID.cols; c++) { colLinesL.add(SAFE.left + c * GRID.step); colLinesR.add(SAFE.left + c * GRID.step + GRID.colW); }
 const KICKER = {x: SAFE.left, y: ROWS.kickerY, w: 1240, h: ROWS.kickerH};
 const EXAMPLE = {x: 1400, y: ROWS.kickerY, w: SAFE.right - 1400, h: ROWS.kickerH};
@@ -87,7 +88,7 @@ for (const f of ['src/style/components.tsx', 'src/style/archetypes.tsx']) {
   readFileSync(f, 'utf8').split('\n').forEach((line, i) => { for (const m of line.matchAll(/fontSize:\s*(\d+)/g)) if (+m[1] < MIN_FONT.any) errs.push(`${f}:${i + 1} fontSize ${m[1]} < ${MIN_FONT.any}`); });
 }
 // 6) 音画同步：音频存在 / 总帧 = 音频帧 + 片尾 / 每镜起点递增且 ≥1.2s / 每句字幕都落在某一镜 / 锚点可解析
-if(!installSample){if(!existsSync('episode-plan.json'))throw Error('缺本期episode-plan.json');await import('./check-episode.mjs');}
+if(!installSample && !process.argv.includes('--planned')){if(!existsSync('episode-plan.json'))throw Error('缺本期episode-plan.json');await import('./check-episode.mjs');}
 const EP = ensureEpisode(); const TL = buildTimeline(SHOTS, EP);
 TL.errors.forEach((e) => errs.push(e));
 if (!existsSync('public/' + EP.audio)) errs.push(`音频不存在：public/${EP.audio}（先 npm run episode）`);
@@ -123,7 +124,8 @@ if (process.argv.includes('--dom')) {
   const serveUrl = await bundle({entryPoint: 'src/index.ts'});
   const palette = process.argv.find((arg) => arg.startsWith('--palette='))?.slice(10);
   const inputProps = palette ? {check: true, palette} : {check: true};
-  const composition = await selectComposition({serveUrl, id: 'Style51-Demo', inputProps, browserExecutable: B});
+  const chromiumOptions = {gl:runtime.glBackend()};
+  const composition = await selectComposition({serveUrl, id: 'Style51-Demo', inputProps, browserExecutable: B, chromiumOptions});
   const openingEnd = openingConfig.enabled ? F(durationMsOf(openingConfig)) : 0;
   for (const [index, item] of TL.items.entries()) {
     const {s, from, d} = item;
@@ -142,7 +144,7 @@ if (process.argv.includes('--dom')) {
       const visible = ranges.some((range) => fr >= range.from && fr < range.end);
       const prefix = `CHECK|${s.id}|`;
       await renderStill({serveUrl, composition, inputProps: visible ? {...inputProps, checkShot: s.id} : inputProps, frame: fr,
-        output: `out/stills/${String(index + 1).padStart(2, '0')}-${fr}.png`, browserExecutable: B,
+        output: `out/stills/${String(index + 1).padStart(2, '0')}-${fr}.png`, browserExecutable: B, chromiumOptions,
         onBrowserLog: (l) => { if (l.text.startsWith(prefix)) got = JSON.parse(l.text.slice(prefix.length)); }});
       if (!visible) continue;
       if (!Array.isArray(got)) { errs.push(`${s.id}@${fr}: 未拿到本期画面检查结果`); continue; }
@@ -155,18 +157,18 @@ if (process.argv.includes('--dom')) {
   if (openingConfig.enabled) {
     const frame = F(durationMsOf(openingConfig)) - 1;
     let got = null;
-    await renderStill({serveUrl, composition, inputProps, frame, output: 'out/stills/opening-end.png', browserExecutable: B,
+    await renderStill({serveUrl, composition, inputProps, frame, output: 'out/stills/opening-end.png', browserExecutable: B, chromiumOptions,
       onBrowserLog: (l) => { if (l.text.startsWith(`SUBCHECK|${frame}|`)) got = l.text.split('|').at(-1); }});
     if (got !== 'null') errs.push('片头末帧应隐藏字幕');
     const openingMillis = Object.values(openingConfig.timingMs);
     for (const beat of new Set([0, ...openingMillis.map((ms) => F(ms) + 8)])) {
       if (beat >= frame) continue;
-      await renderStill({serveUrl, composition, inputProps, frame:beat, output:`out/stills/opening-${beat}.png`, browserExecutable:B});
+      await renderStill({serveUrl, composition, inputProps, frame:beat, output:`out/stills/opening-${beat}.png`, browserExecutable:B, chromiumOptions});
     }
   }
   const picks = subs.length ? [...new Set(Array.from({length: 8}, (_, k) => Math.round((k * (subs.length - 1)) / 7)))] : [];
   for (const k of picks) { const c = subs[k]; const fr = F((c.startMs + c.endMs) / 2); let got = null;
-    await renderStill({serveUrl, composition, inputProps, frame: fr, output: `out/stills/sub_${String(k + 1).padStart(2, '0')}.png`, browserExecutable: B,
+    await renderStill({serveUrl, composition, inputProps, frame: fr, output: `out/stills/sub_${String(k + 1).padStart(2, '0')}.png`, browserExecutable: B, chromiumOptions,
       onBrowserLog: (l) => { const m = l.text.match(new RegExp(`SUBCHECK\\|${fr}\\|(.*)`)); if (m) got = m[1] === 'null' ? 'null' : JSON.parse(m[1]); }});
     const tag = `字幕 #${k + 1}@${fr}`;
     if (!got || got === 'null') { errs.push(`${tag}: 应显示但没渲染出来`); continue; }

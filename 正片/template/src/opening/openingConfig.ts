@@ -18,7 +18,6 @@ export const openingConfig = {
   "text": {"prefix": "看房", "focus": "越多", "turn": "反而越容易", "verdict": "买错"},
   "warm": [],
   "stamp": {},
-  "identity": "极限小滕 房产科普",
   "extra": [],
   "cards": [
     {"src": "media/gen/cutouts/现代住宅.png", "at": 0},

@@ -1,7 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {AbsoluteFill, cancelRender, continueRender, delayRender, Easing, Img, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {openingConfig as config} from './openingConfig';
-import {STAMP, type OpeningLike} from './openingBeats';
+import {STAMP, isOpeningSubject, type OpeningLike} from './openingBeats';
 import AsciiGradientBackground from './AsciiGradientBackground';
 
 const clamp = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const};
@@ -38,7 +38,7 @@ export const Opening: React.FC = () => {
   const swap = tween(t.turn, 580, Easing.bezier(.42, 0, .18, 1)), arc = Math.sin(Math.PI * swap);
   // 全程轻推（不停住）：住宅组缓慢放大 3%
   const drift = interpolate(frame, [0, durationInFrames], [0, 1], clamp);
-  const [A, B, C] = config.cards;
+  const [A, B, C] = config.cards.map((card) => isOpeningSubject(card.src) ? card : null);
   const a = .45 + .55 * enter(0, 300), b = enter(t.focus, 320), c = enter(t.turn + 120, 360);
   const verdict = enter(t.verdict, 180);
   const stamp = (config as OpeningLike).stamp;
@@ -87,9 +87,5 @@ export const Opening: React.FC = () => {
       </span>
     </div>) : <Display name={tx.verdict} size={fit(tx.verdict, 732, 220)} warm={warm('verdict')}
       style={{left: 1020, top: 540, opacity: verdict}}>{tx.verdict}</Display>}
-    {(config as {identity?: string}).identity && <div style={{position: 'absolute', right: 108, top: 40,
-      fontFamily: 'Support', fontWeight: 700, fontSize: 30, letterSpacing: 1, color: '#cbd9e2', textShadow: '0 2px 8px #000'}}>
-      {config.identity}
-    </div>}
   </AbsoluteFill>;
 };

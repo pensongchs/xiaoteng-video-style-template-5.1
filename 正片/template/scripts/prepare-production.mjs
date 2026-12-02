@@ -37,8 +37,12 @@ const shots = groups.map((rows, index) => {
   const startMs = index ? rows[0].startMs : 0;
   const endMs = groups[index + 1]?.[0].startMs ?? episode.audioMs;
   const text = rows.map((cue) => cue.text).join('，');
-  const [, video, image] = topics.find(([pattern]) => pattern.test(text)) ?? [null, 'China residential apartment skyline', 'China residential apartment building'];
-  return {id, startMs, endMs, cues: rows.map(({i, text, startMs}) => ({i, text, startMs})),
+  const candidates = topics.map(([pattern, video, image]) => ({
+    video, image, matches: [...text.matchAll(new RegExp(pattern.source,'g'))].map((match) => match[0]),
+  })).filter(({matches}) => matches.length).sort((a, b) => b.matches.length - a.matches.length);
+  const {video = '', image = ''} = candidates[0] ?? {};
+  const visualClues = [...new Set(candidates.flatMap(({matches}) => matches))];
+  return {id, startMs, endMs, sourceText: text, visualClues, cues: rows.map(({i, text, startMs}) => ({i, text, startMs})),
     suggestion: options[index],
     video: {id: id + '-video', query: video, path: `media/本期素材/${id}-video.mp4`, seconds: (endMs - startMs) / 1000 + 0.5},
     image: {id: id + '-image', query: image, path: `media/本期素材/${id}-image.jpg`}};

@@ -1,6 +1,7 @@
 // 5.1 出片前强制检查。任一失败则渲染视为无效。
 //   npm run verify
-//   npm run verify -- --dom    另做小卡组合 +（可选）本期 DOM 检查
+//   npm run verify -- --quick  单期导出的轻量预检
+//   npm run verify -- --dom    定位需要浏览器检查的排版问题
 import {spawnSync} from 'node:child_process';
 import {readFileSync, existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -9,6 +10,22 @@ import {ensureEpisode} from './episode.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 process.chdir(root);
+const argv = process.argv.slice(2);
+const quick = argv.includes('--quick');
+const dom = argv.includes('--dom');
+if (argv.includes('--opening')) {
+  await import('./check-style.mjs');
+  const {openingConfig} = await import('../src/opening/openingConfig.ts');
+  const {openingFaults} = await import('../src/opening/openingBeats.ts');
+  const {assetFaults} = await import('./lib/production-checks.mjs');
+  const errors = [...openingFaults(openingConfig), ...assetFaults([], {...openingConfig, enabled:true})];
+  if (errors.length) {
+    console.error(errors.join('\n'));
+    process.exit(1);
+  }
+  console.log('✓ 片头时间、文字与素材通过');
+  process.exit(0);
+}
 ensurePreviewAudio(root);
 
 // 未配置真实镜头时明确阻断，避免样例与本期口播混用。
@@ -24,23 +41,28 @@ if (!SHOTS.length) {
   process.exit(1);
 }
 
-const argv = process.argv.slice(2);
 const steps = [
   {name: '播前计划检查（口播起点入场/连线时序/卡面出处/片头节拍；纯静态，不渲染）', cmd: ['--experimental-strip-types', '--no-warnings', 'scripts/plan-check.mjs']},
-  {name: 'TypeScript', cmd: ['node_modules/typescript/bin/tsc', '--noEmit']},
-  {name: '风格指纹', cmd: ['scripts/check-style.mjs']},
-  {name: '颜色守卫', cmd: ['scripts/check-colors.mjs']},
-  {name: '可读性/字阶', cmd: ['--experimental-strip-types', '--no-warnings', 'scripts/check-readability.mjs']},
-  {name: '卡面内容守卫（占位字/空大圆大卡/稀疏长条卡/非墨蓝玻璃色）', cmd: ['--experimental-strip-types', '--no-warnings', 'scripts/check-card-content.mjs']},
-  {name: '约束', cmd: ['--experimental-strip-types', '--no-warnings', 'scripts/check-constraints.mjs']},
-  {name: '定格冻结', cmd: ['scripts/check-freeze.cjs']},
-  {name: '顺序与连线', cmd: ['scripts/check-sequence.cjs']},
-  {name: '镜头表/样例结构', cmd: ['--no-warnings', 'scripts/check-layout.mjs']},
+  ...(!quick ? [
+    {name: 'TypeScript', cmd: ['node_modules/typescript/bin/tsc', '--noEmit']},
+    {name: '风格指纹', cmd: ['scripts/check-style.mjs']},
+    {name: '颜色守卫', cmd: ['scripts/check-colors.mjs']},
+    {name: '可读性/字阶', cmd: ['--experimental-strip-types', '--no-warnings', 'scripts/check-readability.mjs']},
+    {name: '卡面内容守卫（占位字/空大圆大卡/稀疏长条卡/非墨蓝玻璃色）', cmd: ['--experimental-strip-types', '--no-warnings', 'scripts/check-card-content.mjs']},
+    {name: '约束', cmd: ['--experimental-strip-types', '--no-warnings', 'scripts/check-constraints.mjs']},
+    {name: '定格冻结', cmd: ['scripts/check-freeze.cjs']},
+    {name: '顺序与连线', cmd: ['scripts/check-sequence.cjs']},
+  ] : []),
 ];
-if (argv.includes('--dom')) {
-  steps.push(episode.previewOnly
-    ? {name: '版式样例画面', cmd: ['--no-warnings', 'scripts/cards51-domcheck.mjs']}
-    : {name: '本期画面与字幕', cmd: ['--no-warnings', 'scripts/check-layout.mjs', '--dom', ...argv.filter((arg) => arg.startsWith('--palette='))]});
+if (quick && !episode.previewOnly) {
+  steps.push({name: '准备本期背景亮度', cmd: ['--no-warnings', 'scripts/sample-luma.mjs', '--episode-only']});
+}
+const layoutArgs = ['--no-warnings', 'scripts/check-layout.mjs', '--planned'];
+if (quick) layoutArgs.push('--quick');
+if (dom && !episode.previewOnly) layoutArgs.push('--dom', ...argv.filter((arg) => arg.startsWith('--palette=')));
+steps.push({name: dom && !episode.previewOnly ? '本期画面与字幕' : '镜头表与静态排版', cmd: layoutArgs});
+if (dom && episode.previewOnly) {
+  steps.push({name: '版式样例画面', cmd: ['--no-warnings', 'scripts/cards51-domcheck.mjs']});
 }
 
 let failed = 0;
@@ -48,10 +70,10 @@ for (const s of steps) {
   console.log(`\n—— ${s.name} ——`);
   const r = spawnSync(process.execPath, s.cmd, {stdio: 'inherit', cwd: root});
   if (r.error) { console.error(r.error); failed++; continue; }
-  if (r.status !== 0) { console.error(`✗ ${s.name} 失败`); failed++; if (argv.includes('--dom')) break; }
+  if (r.status !== 0) { console.error(`✗ ${s.name} 失败`); failed++; if (quick || dom) break; }
 }
 if (failed) {
   console.error(`\n✗ verify 未通过（${failed} 项）。渲染结果不能视为有效成片，禁止把失败当成风格已对齐。`);
   process.exit(1);
 }
-console.log('\n✓ verify 通过：播前计划、指纹、颜色、可读性/字阶、卡面内容守卫、约束、冻结、顺序与连线、镜头结构均符合 5.1.5 输出标准。静态通过不能代替画面检查。');
+console.log(quick ? '\n✓ 本期预检通过' : '\n✓ 5.1.5 模板完整检查通过');

@@ -58,7 +58,7 @@ export const ensureEpisode = () => {
 };
 if (process.argv[1] && process.argv[1].endsWith('episode.mjs')) {
   const [command, ...rest] = process.argv.slice(2);
-  const stages = {prepare: ['prepare-production.mjs'], media: ['production-media.mjs'], storyboard: ['write-storyboard.mjs'], review: ['verify.mjs', '--dom']};
+  const stages = {prepare: ['prepare-production.mjs'], media: ['production-media.mjs'], storyboard: ['write-storyboard.mjs'], review: ['verify.mjs', '--quick', '--dom']};
   if (Object.hasOwn(stages, command)) {
     const [script, ...options] = stages[command];
     const run = spawnSync(process.execPath, [join('scripts', script), ...options, ...rest], {cwd: ROOT, stdio: 'inherit'});

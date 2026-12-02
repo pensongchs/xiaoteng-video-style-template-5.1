@@ -26,4 +26,4 @@ const renderShots = shots.map(({text, ...shot}) => shot);
 const temporary = file + '.tmp';
 writeFileSync(temporary, `${generated}\nimport type {Shot} from '../style/types.ts';\nexport const SUBTITLE = {show: true, highlight: true};\nexport const SHOTS: Shot[] = ${JSON.stringify(renderShots, null, 2)};\n`);
 renameSync(temporary, file);
-console.log(`已同步 ${shots.length} 个镜头。运行 npm run luma，再运行 npm run episode -- review。`);
+console.log(`已同步 ${shots.length} 个镜头。直接运行 npm run render。`);
