@@ -71,5 +71,5 @@ export const SHOTS: Shot[] = [
     bg: {src: G('outro_windows.jpg'), dark: 0.4},
     data: {eyebrow: '你家选的是', line: '{东户}还是西户？',
       points: ['住进去以后，后悔过吗？'],
-      note: '口诀当提醒，别当答案', account: '极限小滕 · 房产科普'}},
+      note: '口诀当提醒，别当答案'}},
 ];

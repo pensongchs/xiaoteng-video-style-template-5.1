@@ -30,7 +30,7 @@ export const NEW_GALLERY: Shot[] = NEW_LAYOUTS.map((layout, i) => {
 
 export const OUTRO_INTERACT: Shot[] = [
   {id: 'NH', layout: 'outroHost', kicker: '本期小结', bg: {src: 'media/gen/waterfront_dusk.jpg', dark: 0.42, luma: 0.5},
-    data: {interact: 'hold', eyebrow: '今天记住三句话', line: '月供先{算清楚}', points: ['税费杂费先留出', '月供别超三分一', '早高峰去一趟'], note: '第二条最容易忽略', account: '极限小滕 · 房产科普'}},
+    data: {eyebrow: '今天记住三句话', line: '月供先{算清楚}', points: ['税费杂费先留出', '月供别超三分一', '早高峰去一趟'], note: '第二条最容易忽略'}},
   {id: 'NT', layout: 'outroHost', kicker: '下期预告', bg: {src: 'media/gen/interior_warm.jpg', dark: 0.4, luma: 0.55},
-    data: {interact: 'talk', eyebrow: '下期聊', line: '公积金怎么用\n月供压力更小', note: '住得舒服，才是好房子', account: '极限小滕 · 房产科普'}},
+    data: {eyebrow: '下期聊', line: '公积金怎么用\n月供压力更小', note: '住得舒服，才是好房子'}},
 ];

@@ -16,7 +16,8 @@ export const parseSrt = (src) => {
 
 /** Caption JSON → [{text,startMs,endMs}]（按时间排序，丢弃空词） */
 export const parseCaptions = (src) => {
-  const j = JSON.parse(src.replace(/^\uFEFF/, '')); const arr = Array.isArray(j) ? j : j.captions || j.words || [];
+  const j = JSON.parse(src.replace(/^\uFEFF/, '')); const captions = Array.isArray(j) ? j : j.captions || j.words || [];
+  const arr = captions.flatMap((c) => Array.isArray(c.tokens) && c.tokens.length ? c.tokens : [c]);
   return arr.map((w) => ({text: String(w.text ?? '').trim(), startMs: +w.startMs, endMs: +(w.endMs ?? w.startMs)}))
     .filter((w) => w.text && Number.isFinite(w.startMs)).sort((a, b) => a.startMs - b.startMs);
 };

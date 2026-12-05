@@ -3,7 +3,7 @@
   "files": {
     "scripts/check-card-content.mjs": "094b6a0759bf80aeb0d7ab0f80cf5803613316bbba19cb667c3af21d232d43b8",
     "scripts/check-episode.mjs": "580b06c86ffe69a34fad4db183e33575987ed2b80f7c70e8eada646f0500e178",
-    "scripts/check-layout.mjs": "de4074fd81538a1eaed7fe650a4edb9af8391d15f80761ec30feb7208d0b65c5",
+    "scripts/check-layout.mjs": "5e8548447e7d7c04cecb0c5a56054b990c59fc3f5bebdd890cd1f669a7a49dfb",
     "scripts/check-readability.mjs": "764b6d02ca3719dc3563bfdd73cec4977738fde249936e17b4e7b16dc20840ee",
     "scripts/check-sequence.cjs": "640861268db541eb9c8724dca272d2fb6861664e43bde4bfe4e6db1f082f52b7",
     "scripts/image-prompts.mjs": "f4690528f21584d502f53217965cc072acc4aa21270e078f594972de9ada5028",
@@ -26,11 +26,11 @@
     "src/style/DataCharts2.tsx": "03105a7640ac1dbd88974928fa46f554ee3e6c08b16ff06b802e4104b2b2dcfd",
     "src/style/GlassArrow.tsx": "9fa0c6c7e5b17a0a73c7a7133914d37a7c52b7f8f6a3df2d7a64929ee2ad62bd",
     "src/style/LightTrail.tsx": "64941ea0dccad570aacc01d1ad501ab6db3094d737ceb21515d9de17fb66e0ac",
-    "src/style/OutroScene.tsx": "20f28da61df770b1836ac999298bfe832ea797fa6fe73e24184741f94b0abfe4",
+    "src/style/OutroScene.tsx": "059fe706832af59bf9b9fc6fa1127b96ba2cc9a8adee9b09d0c4b68ab26bf3d5",
     "src/style/PhotoCutout.tsx": "7fb7b4f37373772bd104c85eed1d9af7bea83be1bf4bb0b2aae9df95017b0294",
     "src/style/RedStamp.tsx": "4fe788c6789a29e1e709cacacdf4ac7be84c0d3f5315b7e0307784df6bd7e7bf",
     "src/style/SpatialMotion.tsx": "0c98a89c55a84c0e998d8c3c911d24fecc069908bfce1c9b21b8c94b55515331",
-    "src/style/archetypes.tsx": "086ae0a5c522cd16141c6c90e87aa75838e27902bf03d2e3e8ea43e9f738ac94",
+    "src/style/archetypes.tsx": "8905728014e512aa8206f358000ce705fa3402d87696831f2d5fbae509307d20",
     "src/style/components.tsx": "861137b0b729d34b2faaf0918def73f94fba261a971d296dda0a7ae3b09c03aa",
     "src/style/connections.ts": "7c828c6f51f9a0027fa0ae304daddf9ce49d9b94105b6ff33adb7d706eb5f4f0",
     "src/style/content-guard.ts": "04f6f374499bd5fd4dcaf9488f411fc1d7febb136246250a344c39f3ef1886b4",
@@ -39,7 +39,7 @@
     "src/style/geom.ts": "1638dc30e153a68afdb58f5261be1322e4c5d5ed588940f378b899e43c0f7375",
     "src/style/grid.ts": "cfed0823735eef8288b29dd992fae58758c2fdf9263fc1010ac42c4d7dce0e88",
     "src/style/illustrations.tsx": "1dcdc102ce9bddf73736db1bee716faad75c34b7ba4df2f1f4760bdd60247e28",
-    "src/style/layouts.ts": "71b21f6e890ec25af14dc8ce962539f1f7fc851701ba8270da9fb1ea2b6d7e39",
+    "src/style/layouts.ts": "d145e2af70150ac8fd4c203ec7b3369ce1b21cdfcb925d7d389a9d43ba613472",
     "src/style/measured-luma.ts": "4a1462a5e0d6ed71826e20b4ed7c0466b404ab42eb5fc59aca987166741eb723",
     "src/style/mgCards.tsx": "51e552c46ee30e0d5ae8e4172feb17dda65fe80695b1a17486909c36a82ef6e8",
     "src/style/mgEstate.tsx": "e64bd57219c7d154044cf6b147e0ad78944ec6b4bcabb7dc0ff1a5c02d86fa57",
@@ -56,7 +56,7 @@
     "src/style/subtitles.tsx": "e5e00c4d2ad72efe224933ed31f7dabe95caad009d31e405ca195fa32c079215",
     "src/style/tokens.ts": "f2dba806eeeaa0273962d761af12a43147d412530c2f4e027f4d2968ee3f948d",
     "src/style/transitions.tsx": "96c3c80b35acf0110a832f14549f79716769522df108273d3c2aa94959b458cd",
-    "src/style/types.ts": "9b4c652ec754443712bad8e98f4cf8ea68688ba6c0a8101269542cc610401865",
+    "src/style/types.ts": "0d95ca4b4d5e21115f1f1e629c7ea43836fe0d24c9f002653da1ba397f5d332e",
     "src/sync/timeline.ts": "820e61955ea3039c774bb141e0940e61556bd7f4f5db44190423bcd78f2472af"
   }
 }

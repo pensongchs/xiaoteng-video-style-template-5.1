@@ -1,12 +1,18 @@
 # 小滕视频风格模板5.1
 
-小滕视频风格模板 5.1 包含片头、正片和整片。沿用 42 款正式版式、墨蓝电光玻璃、冰蓝强调及单行字幕。片头用口播首句的主题字、语义抠图和收句红章。
+小滕视频风格模板 5.1 包含片头、正片和整片。用户只需发送配音蜂音频，即自动转写、找素材、编排分镜并制作成片；无需额外提示词或时间码字幕包。模板沿用 42 款正式版式、墨蓝电光玻璃、冰蓝强调及单行字幕。片头用口播首句的主题字、语义抠图和收句红章。
 
-## 用于 Codex 和其他 AI
+## 跨工具启用
 
-在 Codex 中加载完整的 `xiaoteng-video-style-template-5-1` Skill，调用“小滕视频风格模板5.1”。DeepSeek Harness 可将完整仓库放到工作区的 `.agents/skills/xiaoteng-video-style-template-5-1/` 后加载同名 Skill。Claude Code 可在工作区读取 `CLAUDE.md` 或加载完整 Skill。其他具备文件和终端能力的工具从仓库 `AGENTS.md` 启动。
+完整导入并启用 `xiaoteng-video-style-template-5-1` 后，用户直接发送配音蜂音频；每次制作不需要额外操作提示词、文案、SRT 或字幕包。确保 Skill 可读取模板工程、执行本地命令和联网取材。
 
-统一制作入口将口播时间码、版式候选、背景和图片任务传给当前 AI。所有工具按文案逐段找实景视频。Codex 调用 ImageGen 生成图卡，没有生图能力的工具联网选授权原图。同步分镜后直接渲染，命令自动完成当期预检。详见[跨工具制作](references/跨工具制作.md)。
+| 工具 | 启用方式 |
+| --- | --- |
+| Codex | 以含 `SKILL.md` 的完整目录安装为 Skill。 |
+| WorkBuddy | 用本地技能包导入完整目录并启用 Skill。见[WorkBuddy 技能说明](https://cloud.tencent.com/document/product/1831/134432)。 |
+| DeepSeek Harness | 将完整目录放入 Harness 可发现的项目或用户 Skill 目录；当前 Harness 支持 `.agents/skills/` 和 `.dsh/skills/`。见[官方 Skill 文件系统说明](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/skill)。 |
+
+统一制作入口从音频自动生成字幕 3.0 的 SRT、逐词时间轴和对齐信息，再把版式候选、背景和图片任务交给当前 AI。所有工具按文案逐段找实景视频；有生图能力时默认生成图卡，没有生图能力时联网选清晰、可使用原图。同步分镜后直接渲染，命令自动完成当期预检。详见[跨工具制作](references/跨工具制作.md)。
 
 ![片头](previews/current/01_5.1.5片头_第1句_关键帧.jpg)
 
@@ -18,7 +24,7 @@
 
 ![图表](previews/current/08_图表七款.jpg)
 
-![片尾](previews/current/09_片尾_小滕互动.jpg)
+![片尾](previews/current/09_片尾_结论与要点.jpg)
 
 ![字幕（单行）](previews/current/04_字幕_单行_亮底与夜景.jpg)
 

@@ -10,7 +10,7 @@ import {CARDS51_VIEWS} from '../cards51/views';
 import {IMAGE_VIEWS} from '../images51/ImageViews';
 import {GRID, splitRows, type Rect} from './grid.ts';
 import {COLOR, FONT, MOTION, SPRING, TYPE, FROST, glassEnter, steadySpring as spring} from './tokens';
-import type {Shot, TimelineWindow} from './types';
+import type {OutroData, Shot, TimelineWindow} from './types';
 import {entranceAt, type TimedVisual} from '../sync/timeline.ts';
 import {SEQ, LINK_GAP, SEQ_KEY, recordSeqItem, normalizeSeqAnchors, actIndex} from './sequence.ts';
 import {LINK_MODE, FALLBACK_MIN_GAP} from './sequence-spec.ts';
@@ -228,16 +228,21 @@ const TriadSoft: React.FC<{s: Shot; dur: number}> = ({s, dur}) => {
   </>;
 };
 
-/** 片尾 outroHost（默认）/ outroAir：小滕卡通 + 片尾文案分层排版。
- *  屏幕文字只来自当期片尾文案；模板不自动加任何「点赞/关注/收藏/转发」类引导语，也没有按钮式 CTA。 */
-const OUTRO_BAN = /点赞|关注|收藏|转发|三连|评论区|订阅/;
-const clean = (t?: string) => (t && !OUTRO_BAN.test(t) ? t : undefined);
-const OutroHost: React.FC<{s:Shot}>=({s})=>{
- const d=s.data,ch:string|false=d.character===false?false:(d.character??'media/character/xiaoteng_outro.png'),at=useAt();
- const R=layoutRects('outroHost',0,{character:!!ch});
- const pts:string[]=(d.points??[]).map((x:string)=>clean(x)).filter(Boolean) as string[];
- const lineAt=at('line',14),pointAt=pts.map((_,i)=>at(`r${i}`,lineAt+20+i*16)),noteAt=at('note',(pointAt.at(-1)??lineAt)+20),accountAt=at('account',noteAt+22);
- return <OutroScene data={{...d,line:clean(d.line)??'',points:pts,note:clean(d.note),bubble:clean(d.bubble),eyebrow:clean(d.eyebrow)}} R={R} ch={ch} lineAt={lineAt} pointAt={pointAt} noteAt={noteAt} accountAt={accountAt}/>;
+/** 片尾结论和要点按口播锚点入场。 */
+const OUTRO_BAN = /小[滕腾藤]|点赞|关注|收藏|转发|三连|评论区|订阅/;
+const cleanOutroText = (text?: string) => text && !OUTRO_BAN.test(text.replace(/[{}\s]/g, '')) ? text : undefined;
+
+const OutroHost: React.FC<{s: Shot}> = ({s}) => {
+  const at = useAt();
+  const {line, points = [], note, eyebrow}: OutroData = s.data;
+  const lineAt = at('line', 14);
+  const cards = points.flatMap((point, index) => {
+    const text = cleanOutroText(point);
+    return text ? [{text, at: at(`r${index}`, lineAt + 20 + index * 16)}] : [];
+  });
+  const noteAt = at('note', (cards.at(-1)?.at ?? lineAt) + 20);
+  return <OutroScene data={{line: cleanOutroText(line) ?? '', points: cards.map((card) => card.text), note: cleanOutroText(note), eyebrow: cleanOutroText(eyebrow)}}
+    text={layoutRects('outroHost').text} lineAt={lineAt} pointAt={cards.map((card) => card.at)} noteAt={noteAt} />;
 };
 
 const dv = (name: any, C: any, fb = 16) => (({s}: {s: Shot}) => { const at = useAt();
@@ -346,7 +351,7 @@ export const ShotView: React.FC<{s: Shot; dur: number; exampleData?: boolean; an
     </CamCtx.Provider>
     {visual?.mode !== 'footage' && <AbsoluteFill style={{transform: `translate(${fgTX}px, ${fgTY}px) scale(${fgScale})`, transformOrigin: '50% 45%'}}>
       {/* 5.1.5 去杂：栏目眉标与「数据为示例」默认不显示（小Lin说式单层级）；确需时 shot.showKicker / shot.exampleMark = true */}
-      {kt && (s as any).showKicker === true && <Kicker text={kt} plate={treat === 'bar'} />}
+      {kt && (s as any).showKicker === true && (!s.layout.startsWith('outro') || cleanOutroText(kt)) && <Kicker text={kt} plate={treat === 'bar'} />}
       {exampleData && (s as any).exampleMark === true && <ExampleMark />}
       {usesTitle(s.layout) && s.title && <Headline text={s.title} immediate plate={treat === 'bar'} />}
       {View ? <SpatialMotion duration={dur}><View s={s} dur={dur} /></SpatialMotion> : null}
@@ -357,7 +362,7 @@ export const ShotView: React.FC<{s: Shot; dur: number; exampleData?: boolean; an
   const freezeAt = dur - 1;
   const checkProps = getInputProps() as {check?: boolean; checkShot?: string};
   const check = checkProps.check && (checkProps.checkShot == null ? f >= freezeAt : checkProps.checkShot === s.id);
-  const zones: Record<string, Rect> = {...layoutRects(s.layout, s.data?.steps?.length ?? s.data?.rows?.length ?? 3, {character: /^outro/.test(s.layout) ? s.data?.character !== false : !!s.data?.character, windows: !!s.data?.windows?.length}),
+  const zones: Record<string, Rect> = {...layoutRects(s.layout, s.data?.steps?.length ?? s.data?.rows?.length ?? 3, {windows: !!s.data?.windows?.length}),
     _kicker: {x: 96, y: 56, w: 1240, h: 36}, _example: {x: 1400, y: 56, w: 232, h: 36}};
   if (usesTitle(s.layout)) zones._title = titleRect();
   // 5.1.5：小卡/图片组件的卡位由 specs 自动适配并整组居中，DOM 区 = 各卡实际 spec 矩形

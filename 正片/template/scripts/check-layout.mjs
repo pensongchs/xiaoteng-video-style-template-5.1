@@ -30,10 +30,9 @@ const EXAMPLE = {x: 1400, y: ROWS.kickerY, w: SAFE.right - 1400, h: ROWS.kickerH
 // 1) 版式矩形
 for (const s of SHOTS) {
   const n = s.data.steps?.length ?? s.data.rows?.length ?? s.data.cards?.length;
-  const R = {...layoutRects(s.layout, n, {character: !!s.data.character, windows: !!s.data.windows?.length})};
+  const R = {...layoutRects(s.layout, n, {windows: !!s.data.windows?.length})};
   if (usesTitle(s.layout)) R._title = titleRect();
   for (const [k, r] of Object.entries(R)) {
-    if (k === "character") continue; // 片尾人物是贴底的装饰图片，不是文字或卡片区域。
     if (r.x < SAFE.left || r.x + r.w > SAFE.right || r.y < 0 || r.y + r.h > SAFE.subtitleTop) errs.push(`${s.id}.${k} 越界 ${JSON.stringify(r)}`);
     if (!colLinesL.has(r.x)) errs.push(`${s.id}.${k} 左边 ${r.x} 不在栏线上`);
     if (!colLinesR.has(r.x + r.w)) errs.push(`${s.id}.${k} 右边 ${r.x + r.w} 不在栏线上`);
@@ -49,7 +48,7 @@ for (const s of SHOTS) {
 }
 // 2) 素材不复用
 const seen = new Map(); const walk = (o, id) => { if (!o || typeof o !== 'object') return;
-  for (const [k, v] of Object.entries(o)) { if ((k === 'src' || k === 'character') && typeof v === 'string') { const key=o.video?`${v}@${o.trim??0}`:v; if (seen.has(key)) errs.push(`素材复用 ${key}: ${seen.get(key)} 与 ${id}`); else seen.set(key, id); } else walk(v, id); } };
+  for (const [k, v] of Object.entries(o)) { if (k === 'src' && typeof v === 'string') { const key=o.video?`${v}@${o.trim??0}`:v; if (seen.has(key)) errs.push(`素材复用 ${key}: ${seen.get(key)} 与 ${id}`); else seen.set(key, id); } else walk(v, id); } };
 const installSample=JSON.parse(readFileSync('src/demo/episode.json','utf8')).previewOnly===true;
 if (!installSample) for (const {visuals = [], ...s} of SHOTS) {
   walk(s, s.id);

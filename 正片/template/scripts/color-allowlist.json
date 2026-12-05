@@ -92,11 +92,6 @@
       "rgba(236,244,255,.88)",
       "rgba(91,155,255,0.22)"
     ],
-    "src/style/OutroScene.tsx": [
-      "#000",
-      "rgba(4,10,24,.42)",
-      "rgba(80,140,255,.42)"
-    ],
     "src/style/PhotoCutout.tsx": [
       "rgba(68,43,20,.22)"
     ],

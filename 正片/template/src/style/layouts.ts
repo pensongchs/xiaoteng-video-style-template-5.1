@@ -66,7 +66,7 @@ export const isDefaultLayout = (name: string) => DEFAULT_LAYOUTS.includes(canoni
  *  - 独立组之间 ≥48px：左右相邻的组之间空出一整栏（≥154px），上下用 splitRows 默认 48；
  *  - 以 conn 开头的是连接件（箭头），只需 ≥24。
  */
-export const layoutRects = (name: LayoutName, n = 3, opt: {character?: boolean; windows?: boolean} = {}): Record<string, Rect> => {
+export const layoutRects = (name: LayoutName, n = 3, opt: {windows?: boolean} = {}): Record<string, Rect> => {
   switch (name) {
     case 'titleFloat': {
       const [mediaR, callR] = splitRows(ROWS.contentTop, CONTENT_H, [66, 34]);
@@ -106,11 +106,7 @@ export const layoutRects = (name: LayoutName, n = 3, opt: {character?: boolean; 
     }
     case 'outroAir':
     case 'outroHost': {
-      // 片尾（5.1.1）：小滕在右侧安全区内（x≤1632，不压抖音按钮），头顶是对话气泡；文案在左 7 栏：标题字 + 小卡逐条弹出。character:false 时文案居中、无气泡
-      const band = {y: ROWS.contentTop - 40, h: CONTENT_H + 40};
-      return opt.character
-        ? {character: {x: 1000, y: 250, w: 632, h: 830}, bubble: {x: 980, y: 92, w: 652, h: 132}, text: rect(0, 7, band)}
-        : {text: rect(2, 8, band)};
+      return {text: rect(2, 8, {y: ROWS.contentTop - 40, h: CONTENT_H + 40})};
     }
     // ===== 5.0 数据版式（尺寸「协调合理」：内容约占矩形 55–75%，不用空卡片）=====
     case 'lineReveal': return {chart: rect(0, 10, FULL)};

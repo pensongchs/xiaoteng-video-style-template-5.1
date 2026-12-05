@@ -26,7 +26,7 @@ const RETIRED = new Set<string>(RETIRED_LAYOUTS);
 export type ShotIn = {text: string; count?: number; seconds?: number; evidenced?: boolean; title?: string; struct?: string};
 export type History = {recentLayouts?: string[][]; signature?: string[]; pose?: string; media?: {id: string; episode: number; hero?: boolean}[]};
 export type Pick = {
-  intent: string; secondary?: string; layout: string; key: string; tone: string[]; broll: string; media?: string; mediaRelaxed?: boolean; pose?: string;
+  intent: string; secondary?: string; layout: string; key: string; tone: string[]; broll: string; media?: string; mediaRelaxed?: boolean;
   score: number; seed: number; status: 'ok' | 'split' | 'manual'; note?: string;
 };
 
@@ -190,14 +190,13 @@ export const matchEpisode = (shots: ShotIn[], meta: {episode?: string; title?: s
     if (picked.key.startsWith('new')) used.neu += 1;
     if (ESTATE.has(name)) used.estate += 1;
     const tone = (spec.tone as string[]).slice(0, rules.anti_repeat.tones_per_frame_max);
-    const pose = spec.outro_pose as string | undefined;
     const broll = (spec.broll as string[])[seed % (spec.broll as string[]).length];
     const hero = index === 0 || index === total - 1;
     const media = pickMedia(spec.broll as string[], hist.media ?? [], episodeNo, usedMedia, hero);
     if (media.id) usedMedia.add(media.id);
     return {
       intent: intents[index].primary || 'fallback', secondary: intents[index].secondary, layout: name, key: picked.key,
-      tone, broll, media: media.id, mediaRelaxed: media.relaxed, pose,
+      tone, broll, media: media.id, mediaRelaxed: media.relaxed,
       score: picked.score, seed, status: banned ? 'manual' : picked.status,
       note: banned ? '标题含禁用词' : !shot.evidenced && DATA_CHARTS.has(name) ? '示例' : picked.note,
     };

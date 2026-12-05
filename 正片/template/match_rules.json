@@ -97,8 +97,7 @@
       "broll": [
         "工地/新房",
         "成熟小区"
-      ],
-      "outro_pose": "思考选择"
+      ]
     },
     "time": {
       "kw": [
@@ -182,8 +181,7 @@
         "航拍道路",
         "小区外景",
         "地铁口"
-      ],
-      "outro_pose": "房屋价值"
+      ]
     },
     "floorplan": {
       "kw": [
@@ -214,8 +212,7 @@
         "室内采光",
         "阳台",
         "楼栋外立面"
-      ],
-      "outro_pose": "舒适居住"
+      ]
     },
     "pitfall": {
       "kw": [
@@ -247,8 +244,7 @@
         "墙面/水渍特写",
         "屋顶",
         "验房实拍"
-      ],
-      "outro_pose": "预算提醒"
+      ]
     },
     "cost": {
       "kw": [
@@ -278,8 +274,7 @@
       "broll": [
         "书桌计算器",
         "钥匙/房模"
-      ],
-      "outro_pose": "预算提醒"
+      ]
     },
     "rule": {
       "kw": [
@@ -360,13 +355,6 @@
     "orig:mediaRows",
     "orig:titleFloat"
   ],
-  "outro_poses": {
-    "default": "片尾挥手",
-    "思考选择": "小滕_思考选择",
-    "房屋价值": "小滕_房屋价值",
-    "舒适居住": "小滕_舒适居住",
-    "预算提醒": "小滕_预算提醒"
-  },
   "anti_repeat": {
     "media_same_episode": 0,
     "media_cooldown_episodes": 3,
@@ -391,7 +379,6 @@
     "same_topic_signature_force_alternate": true,
     "tone_same_primary_max_consecutive": 2,
     "tones_per_frame_max": 2,
-    "outro_pose_cooldown_episodes": 2,
     "tie_break": "seed = hash(期号+标题)；分差 ≤0.10 的候选按 seed 轮转"
   },
   "render_constraints": {
