@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Freeze, Img, staticFile, useCurrentFrame, useVideoConfig, getInputProps} from 'remotion';
 import {GlassSceneCtx, ReadabilityCtx, TextVeil, bump,
-  ArrowConnector, Backdrop, BackgroundFrameCtx, BareNumber, CamCtx, Chip, ExampleMark, FloatLabel, GoldText, Headline, HighlightBar,
+  ArrowConnector, Backdrop, BackgroundPlaybackCtx, BareNumber, CamCtx, Chip, ExampleMark, FloatLabel, GoldText, Headline, HighlightBar,
   IconRow, Kicker, MediaFrame, ProgressRing, QuoteBlock, SoftCallout, SplitType, StatPill, Timeline, UnderlineDraw, prog, glassMat,
   LiveFrameCtx,
 } from './components';
@@ -331,7 +331,7 @@ const camFor = (layout: string): {dirX: number; dirY: number; zoom: number} => {
   return {dirX: 0.4, dirY: -0.15, zoom: 1};
 };
 
-export const ShotView: React.FC<{s: Shot; dur: number; exampleData?: boolean; anchors?: Record<string, number>; visuals?: readonly TimedVisual[]}> = ({s, dur, exampleData, anchors: rawAnchors = {}, visuals = []}) => {
+export const ShotView: React.FC<{s: Shot; dur: number; exampleData?: boolean; anchors?: Record<string, number>; visuals?: readonly TimedVisual[]; nativeVideo?: boolean}> = ({s, dur, exampleData, anchors: rawAnchors = {}, visuals = [], nativeVideo = false}) => {
   const f = useCurrentFrame();
   const anchors = normalizeSeqAnchors(rawAnchors, LINK_MODE[s.layout]);
   const View = VIEWS[s.layout];
@@ -339,27 +339,24 @@ export const ShotView: React.FC<{s: Shot; dur: number; exampleData?: boolean; an
   const imageFrame = Math.min(f, dur - 1);
   const visual = visuals.filter((cut) => cut.frame <= imageFrame).at(-1);
   const bg = bgWithLuma(visual?.media ?? s.bg);
-  const backgroundFrame = visual ? imageFrame - visual.frame : null;
+  const backgroundFrom = visual?.frame ?? 0;
   const treat = textTreatment(bg.luma ?? estimateLuma(bg.dark), bg.p90 ?? bg.luma ?? estimateLuma(bg.dark));
   const fx = (s as any).fx as number | undefined; // 可选：本期加强运镜 + 口播节拍动效
   const cam = {...camFor(s.layout), move: fx ?? 1};
-  // v6：所有 MG 前景到位即停，背景自然运镜保留（含旧版式与 fx 路径）。
-  const fgTX = 0, fgTY = 0, fgScale = 1;
-  const body = <BackgroundFrameCtx.Provider value={backgroundFrame}><GlassSceneCtx.Provider value={{bg,cam}}><ReadabilityCtx.Provider value={{bright:(bg.luma ?? .45)>.48}}><AbsoluteFill data-shot-content={s.id} style={{'--glass-lift':(bg.luma ?? .45)<.3?.35:0, color: COLOR.pearlInk} as React.CSSProperties}>
+  const freezeAt = dur - 1;
+  const body = <BackgroundPlaybackCtx.Provider value={{from: backgroundFrom, nativeVideo}}><GlassSceneCtx.Provider value={{bg,cam}}><ReadabilityCtx.Provider value={{bright:(bg.luma ?? .45)>.48}}><AbsoluteFill data-shot-content={s.id} style={{'--glass-lift':(bg.luma ?? .45)<.3?.35:0, color: COLOR.pearlInk} as React.CSSProperties}>
     <CamCtx.Provider value={cam}>
       <Backdrop src={bg.src} video={bg.video} blur={bg.blur} dark={bg.dark} trimStart={bg.trim} neutral={!!s.data.hookRhythm} />
     </CamCtx.Provider>
-    {visual?.mode !== 'footage' && <AbsoluteFill style={{transform: `translate(${fgTX}px, ${fgTY}px) scale(${fgScale})`, transformOrigin: '50% 45%'}}>
+    {visual?.mode !== 'footage' && <Freeze frame={freezeAt} active={f > freezeAt}><AbsoluteFill>
       {/* 5.1.5 去杂：栏目眉标与「数据为示例」默认不显示（小Lin说式单层级）；确需时 shot.showKicker / shot.exampleMark = true */}
       {kt && (s as any).showKicker === true && (!s.layout.startsWith('outro') || cleanOutroText(kt)) && <Kicker text={kt} plate={treat === 'bar'} />}
       {exampleData && (s as any).exampleMark === true && <ExampleMark />}
       {usesTitle(s.layout) && s.title && <Headline text={s.title} immediate plate={treat === 'bar'} />}
-      {View ? <SpatialMotion duration={dur}><View s={s} dur={dur} /></SpatialMotion> : null}
+      {View ? <SpatialMotion><View s={s} dur={dur} /></SpatialMotion> : null}
       {fx ? <Beats s={s} /> : null}
-    </AbsoluteFill>}
-  </AbsoluteFill></ReadabilityCtx.Provider></GlassSceneCtx.Provider></BackgroundFrameCtx.Provider>;
-  // 音画同步：不再提前 1 秒定格（会和口播错位），只在退场转场期间冻结前景
-  const freezeAt = dur - 1;
+    </AbsoluteFill></Freeze>}
+  </AbsoluteFill></ReadabilityCtx.Provider></GlassSceneCtx.Provider></BackgroundPlaybackCtx.Provider>;
   const checkProps = getInputProps() as {check?: boolean; checkShot?: string};
   const check = checkProps.check && (checkProps.checkShot == null ? f >= freezeAt : checkProps.checkShot === s.id);
   const zones: Record<string, Rect> = {...layoutRects(s.layout, s.data?.steps?.length ?? s.data?.rows?.length ?? 3, {windows: !!s.data?.windows?.length}),
@@ -369,7 +366,7 @@ export const ShotView: React.FC<{s: Shot; dur: number; exampleData?: boolean; an
   if ((SMALL_LAYOUTS as readonly string[]).includes(s.layout)) cards51Specs(s.layout, s.data).forEach((c) => { zones['_c_' + c.key] = c; });
   if ((IMAGE_LAYOUTS as readonly string[]).includes(s.layout)) { const g = imageSpecs(s.layout, s.data); [...g.frames, ...g.cards].forEach((c) => { zones['_i_' + c.key] = c; }); }
   return <>
-    <AnchorCtx.Provider value={anchors}><LiveFrameCtx.Provider value={f}>{f >= freezeAt ? <Freeze frame={freezeAt}>{body}</Freeze> : body}</LiveFrameCtx.Provider></AnchorCtx.Provider>
+    <AnchorCtx.Provider value={anchors}><LiveFrameCtx.Provider value={f}>{body}</LiveFrameCtx.Provider></AnchorCtx.Provider>
     {check && <DomCheck id={s.id} zones={zones} />}
   </>;
 };

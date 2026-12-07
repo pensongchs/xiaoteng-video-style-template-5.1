@@ -27,6 +27,26 @@ function load(file) {
   return module.exports;
 }
 const token = load('src/style/tokens.ts'), comp = load('src/style/components.tsx');
+const {subtitleAt} = load('src/style/subtitles.tsx');
+const cue = (startMs, endMs, text) => ({startMs, endMs, lines: [[{t:text,s:null,e:null}]]});
+const cues = [cue(0, 900, '第一句'), cue(1000, 1850, '第二句'), cue(1850, 1855, '短句'), cue(2500, 3300, '停顿后')];
+for (const [frame, index] of [[29,0], [30,1], [55,1], [56,2]]) {
+  const current = subtitleAt(cues, frame, 30);
+  assert.equal(current.cue, cues[index]);
+  assert.equal(current.opacity, 1, '连续字幕换句不能熄灭');
+  assert.equal(current.rise, 0, '连续字幕换句不能重新上浮');
+}
+assert.equal(subtitleAt(cues, 65, 30), null, '长停顿仍留白');
+assert.equal(subtitleAt(cues, 75, 30).opacity, 0, '长停顿后仍淡入');
+assert.equal(subtitleAt([cue(0, 80, '短字幕')], 1, 30).opacity, 1, '短句保留可读的首帧');
+const {buildTimeline} = load('src/sync/timeline.ts');
+const bg = {src: 'media/example.mp4', video: true, trim: 2};
+const episode = {audioMs: 1200, cues: [{i: 1, startMs: 0, endMs: 1100, text: '先看画面', cs: [0, 100, 500, 650]}]};
+const visual = {at: '画面', mode: 'layout', media: {...bg}};
+const scene = {id: 'same-video', bg, data: {}, visuals: [visual]};
+assert.equal(buildTimeline([scene], episode).items[0].visuals[0].frame, 0, '已在播放的背景不能在同源锚点重播');
+const replacement = {...visual, media: {...bg, trim: 5}};
+assert.equal(buildTimeline([{...scene, visuals:[replacement]}], episode).items[0].visuals[0].frame, 15, '新入点仍按原口播时间码切换');
 const layouts = load('src/style/layouts.ts');
 const {connectionAt,connectionProgress} = load('src/style/connections.ts');
 for(const [a,b] of [[0,60],[80,130],[30,68]]){

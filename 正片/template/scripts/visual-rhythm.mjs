@@ -42,6 +42,10 @@ export const visualRhythmFaults = (items, episode, openingFrames, hasAsset) => {
       if (media?.src && !media.video) stillFrames += frames;
     };
     recordBackground(item.s.bg, item.from, firstFrame);
+    if (firstFrame > item.from && item.s.bg?.video
+      && (episode.clips[item.s.bg.src] ?? 0) < ((item.s.bg.trim ?? 0) + (firstFrame - item.from) / FPS) * 1000) {
+      faults.push(`${item.s.id} 开场背景视频有效长度不足，无法原速播到第一次换画`);
+    }
     if (narratedFrames(Math.max(openingFrames, item.from), firstFrame) > F(VISUAL_RHYTHM.first * 1000)) {
       faults.push(`${item.s.id} 开口后等画面至 ${time(firstFrame)}，请在分句开头落画`);
     }

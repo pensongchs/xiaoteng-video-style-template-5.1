@@ -25,12 +25,12 @@ const rates = (s: any, needFrames: number) => {
   return out;
 };
 
-/** 镜间转场：下一镜在自己第 0 帧起做 T 帧入场，上一镜同时在定格状态下延续 T 帧退场（总时长不变） */
 export const Demo: React.FC = () => {
   const ip = (getInputProps() as any) ?? {};
   const frame = useCurrentFrame();
   const sfxSrc=(openingConfig as typeof openingConfig&{sfxSrc?:string}).sfxSrc;
   const items = TIMELINE.items;
+  const preview = (EPISODE as Episode & {previewOnly?: boolean}).previewOnly === true;
   const openingFrames = openingConfig.enabled ? F(durationMsOf(openingConfig)) : 0;
   const opts: SubOpts = {
     show: ip.subs ?? SUBTITLE.show,
@@ -41,14 +41,15 @@ export const Demo: React.FC = () => {
   return <AbsoluteFill style={{background: COLOR.ink}}>
     <Fonts />
     {items.map(({s, d, from, i, anchors, visuals}) => {
-      const inT = i > 0 ? TRANSITIONS[(i - 1) % TRANSITIONS.length] : null;
-      const outT = i < items.length - 1 ? TRANSITIONS[i % TRANSITIONS.length] : null;
+      const inT = preview && i > 0 ? TRANSITIONS[(i - 1) % TRANSITIONS.length] : null;
+      const outT = preview && i < items.length - 1 ? TRANSITIONS[i % TRANSITIONS.length] : null;
       const len = d + (outT ? outT.dur : 0);
+      const shot = <ShotView s={s} dur={d} anchors={anchors} visuals={visuals} nativeVideo={!preview}
+        exampleData={(s as any).example !== false && !String(s.layout).startsWith('outro')} />;
       return <Sequence key={s.id} from={from} durationInFrames={len} premountFor={30}>
         <ClipRateCtx.Provider value={rates(s, len)}>
-          <Transition d={d} inT={inT} outT={outT} z={i} readableStart={!(EPISODE as Episode & {previewOnly?: boolean}).previewOnly}>
-            <ShotView s={s} dur={d} anchors={anchors} visuals={visuals} exampleData={(s as any).example !== false && !String(s.layout).startsWith('outro')} />
-          </Transition>
+          {/* 正片在口播切点换镜，入场由各 MG 组件驱动。 */}
+          {preview ? <Transition d={d} inT={inT} outT={outT} z={i}>{shot}</Transition> : shot}
         </ClipRateCtx.Provider>
       </Sequence>;
     })}

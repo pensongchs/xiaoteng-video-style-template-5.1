@@ -3,7 +3,7 @@
 // 颜色按语义：navy=数据 / tea=决策 / clay=风险 / champ=重点 / paper=中性；饰线 = 由圆角推出的同心内光缝（CardOrnament）。
 import React from 'react';
 import {Img, staticFile, useCurrentFrame} from 'remotion';
-import {toneMat} from '../style/components';
+import {StableNumber, toneMat} from '../style/components';
 import {PropertyArt} from '../style/illustrations';
 import {CardOrnament, roleOfTone} from '../style/CardOrnament';
 import {LightTrail, pathFromPts} from '../style/LightTrail';
@@ -42,7 +42,12 @@ const layerStyle = (lp: number, dy = 8): React.CSSProperties => ({opacity: lp, t
 export const Label: React.FC<{children: React.ReactNode; dot?: boolean}> = ({children}) => { const t = useCardType(); const lp = useLayer('sub');
   return <div style={{...B, fontSize: t.label, lineHeight: t.lh, color: 'var(--faint)', letterSpacing: 1, ...layerStyle(lp, 6)}}>{children}</div>; };
 export const Big: React.FC<{v: string; unit?: string; count?: boolean}> = ({v, unit, count}) => { const t = useCardType(); const lp = useLayer('title'); const f = useCurrentFrame(); const {at} = React.useContext(CardEnterCtx);
-  return <div style={{display: 'flex', alignItems: 'baseline', gap: 8, ...layerStyle(lp, 10)}}><span style={{...N, fontSize: t.value}}>{count ? countUp(v, f, at + 2, 30, 18) : v}</span>{unit && <span style={{...B, fontSize: t.caption, lineHeight: t.lh, color: 'var(--ink)'}}>{unit}</span>}</div>; };
+  return <div style={{display: 'flex', alignItems: 'baseline', gap: 8, ...layerStyle(lp, 10)}}>
+    <span style={{...N, fontSize: t.value}}>
+      {count ? <StableNumber value={countUp(v, f, at + 2, 30, 18)} final={v} /> : v}
+    </span>
+    {unit && <span style={{...B, fontSize: t.caption, lineHeight: t.lh, color: 'var(--ink)'}}>{unit}</span>}
+  </div>; };
 export const Title: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => { const t = useCardType(); const lp = useLayer('title');
   return <div style={{...TT, fontSize: t.title, lineHeight: CARD_TEXT_RULE.lh, ...layerStyle(lp, 8), ...style}}>{children}</div>; };
 export const Body: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => { const t = useCardType(); const lp = useLayer('sub');

@@ -107,11 +107,12 @@ if (SUB.centerX !== (SAFE.left + SAFE.right) / 2) errs.push(`字幕 centerX ${SU
 const visibleSubs = openingConfig.enabled ? EP.subs.filter((c) => c.startMs >= openingConfig.vo.endMs) : EP.subs;
 for (const c of visibleSubs) { if (c.lines.length > 1) errs.push(`字幕「${c.lines.flat().map((t) => t.t).join('')}」是 ${c.lines.length} 行，5.1.5 起字幕强制单行`);
   for (const l of c.lines) { const t = l.map((x) => x.t).join(''); if (subTextPx(t) > SUB_TEXT_MAX_PX) errs.push(`字幕行「${t}」超过 ${SUB_TEXT_MAX_PX}px`); } }
-// 8) 素材慢放：素材比镜头短时自动慢放，最慢 0.75×，再短就报错（换更长的素材或调 trim）
-TL.items.forEach((it, i) => { const need = (it.d + (i < TL.items.length - 1 ? 14 : 0)) / 30;
+// 8) 嵌入视频可按现有规则慢放。正式背景的原速覆盖由 plan:check 按实际使用区间检查。
+TL.items.forEach((it, i) => { const need = (it.d + (installSample && i < TL.items.length - 1 ? 14 : 0)) / 30;
   const chk = (m) => { if (!m?.video) return; const ms = EP.clips[m.src]; if (!ms) return; const r = (ms / 1000 - (m.trim ?? 0) - 0.1) / need;
     if (r < 0.75) errs.push(`${it.s.id}: 视频 ${m.src} 只有 ${(ms / 1000).toFixed(1)}s，本镜要 ${need.toFixed(1)}s（需慢放到 ${r.toFixed(2)}× < 0.75）`); };
-  chk(it.s.bg); const w = (o) => { if (o && typeof o === 'object') { if (o.src && o.video) chk(o); Object.values(o).forEach(w); } }; w(it.s.data); });
+  if (installSample) chk(it.s.bg);
+  const w = (o) => { if (o && typeof o === 'object') { if (o.src && o.video) chk(o); Object.values(o).forEach(w); } }; w(it.s.data); });
 console.log(`静态检查 ${SHOTS.length} 镜，素材 ${seen.size} 个；本期「${EP.name}」音频 ${(EP.audioMs / 1000).toFixed(2)}s → ${TL.total} 帧，${EP.cues.length} 句字幕`);
 // 5) DOM 检查
 if (process.argv.includes('--dom')) {

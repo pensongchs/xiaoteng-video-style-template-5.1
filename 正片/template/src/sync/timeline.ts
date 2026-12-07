@@ -103,7 +103,12 @@ export const buildTimeline = (shots: Shot[], ep: Episode) => {
         continue;
       }
       visualMs = ms;
-      visuals.push({...visual, frame: F(ms) - from});
+      // 第一条画面只确认已经在播的背景时，保持素材的原始入点。
+      const bg = s.bg;
+      const sameOpeningBackground = visuals.length === 0 && visual.mode === 'layout' && bg.src === visual.media.src
+        && !!bg.video === !!visual.media.video && (bg.trim ?? 0) === (visual.media.trim ?? 0)
+        && (bg.dark ?? 0.45) === (visual.media.dark ?? 0.45);
+      visuals.push({...visual, frame: sameOpeningBackground ? 0 : F(ms) - from});
     }
     const inShot = ep.cues.filter((c) => c.startMs >= starts[i] - 1 && c.startMs < endMs).map((c) => c.i);
     return {s, i, from, d: end - from, startMs: starts[i], anchors, visuals, cueRange: [inShot[0] ?? -1, inShot[inShot.length - 1] ?? -1]};

@@ -1,5 +1,5 @@
 // 5.1.5 图片动效组件 4 款：图片按本镜口播关键词生成/选取（specs.ts 的 {src, kw, prompt}），跟口播节拍切换/揭示。
-//  imageFrame3D：1–2 张 3D 空间图框（轻侧转 + 视差：图框层、图内层、说明卡层三层不同速度）+ 图内 ken-burns 推近 + 说明小卡
+//  imageFrame3D：1–2 张 3D 空间图框（轻侧转 + 视差）+ 图内 ken-burns 推近 + 说明小卡独立入场
 //  imageSwap   ：大图框按口播节拍换图（新图由虚到实横入 + 景深推近，旧图留在下层不闪）+ 右侧说明卡逐条点亮
 //  imageGrid   ：一排图框按口播顺序翻入揭示，当前格描边点亮，其余不降透明度
 //  imageCutout ：照片面板在后、透明抠像在前探出面板上沿（分层视差）+ 说明卡 + ≤2 个结论胶囊
@@ -17,7 +17,7 @@ import {imageSpecs, R_FRAME, type Frame} from './specs.ts';
 type At = (key: string, fb: number) => number;
 type V = React.FC<{s: Shot; dur: number; at: At}>;
 const clamp = {extrapolateLeft: 'clamp' as const, extrapolateRight: 'clamp' as const};
-/** 视差漂移只在前 PAR_SETTLE 帧内缓出完成，之后图框/说明卡定格（守「停稳后不动」）；持续运动只留给图内 ken-burns。 */
+/** 图框视差在前 PAR_SETTLE 帧内缓出。说明卡独立入场，图内保留 ken-burns。 */
 export const PAR_SETTLE = 96;
 const parallax = (f: number) => 1 - Math.pow(1 - interpolate(f, [0, PAR_SETTLE], [0, 1], clamp), 3);
 const hi = (f: number, a: number, b: number) => glassEnter(f, a, 'soft') * (1 - glassEnter(f, b, 'soft'));
@@ -42,17 +42,15 @@ const Frame3D: React.FC<{fr: Frame; at: number; dur: number; variant: MotionVari
     </div>
   </div>;
 };
-const CapLayer: React.FC<{children: React.ReactNode; dur: number; drift?: number}> = ({children, dur, drift = 10}) => {
-  const f = useCurrentFrame(); const par = parallax(f);
-  return <div style={{position: 'absolute', inset: 0, transform: `translate3d(${drift * par}px, 0, 0)`, zIndex: 10}}>{children}</div>;
-};
+const CapLayer: React.FC<{children: React.ReactNode; offset?: number}> = ({children, offset = 10}) =>
+  <div style={{position: 'absolute', inset: 0, left: offset, zIndex: 10}}>{children}</div>;
 
 const ImageFrame3D: V = ({s, at, dur}) => {
   const {frames, cards} = imageSpecs('imageFrame3D', s.data); const M = MOTION_BY_LAYOUT.imageFrame3D;
   const g = fallbackGap(dur, frames.length, 12), st = (i: number) => at(`r${i}`, 10 + i * g);
   return <>
     {frames.map((fr, i) => <Frame3D key={fr.key} fr={fr} at={st(i)} dur={dur} variant={M.frame} dir={i ? 'right' : 'left'} drift={i ? 12 : -12} />)}
-    <CapLayer dur={dur}>{cards.map((c, i) => <SpecCard key={c.key} c={c} at={settleAt(st(i)) - 6} />)}</CapLayer>
+    <CapLayer>{cards.map((c, i) => <SpecCard key={c.key} c={c} at={settleAt(st(i)) - 6} />)}</CapLayer>
   </>;
 };
 const ImageSwap: V = ({s, at, dur}) => {
@@ -60,7 +58,7 @@ const ImageSwap: V = ({s, at, dur}) => {
   const g = fallbackGap(dur, n, 14), st = (i: number) => at(`r${i}`, 10 + i * g);
   return <>
     {frames.map((fr, i) => <Frame3D key={fr.key} fr={fr} at={st(i)} dur={dur} variant={i ? M.frame : 'depth'} dir="right" z={1 + i} drift={-10} />)}
-    <CapLayer dur={dur}>{cards.map((c, i) => <SpecCard key={c.key} c={c} at={st(i) + 4} active={hi(f, settleAt(st(i)), i < n - 1 ? st(i + 1) : dur + 99)} />)}</CapLayer>
+    <CapLayer>{cards.map((c, i) => <SpecCard key={c.key} c={c} at={st(i) + 4} active={hi(f, settleAt(st(i)), i < n - 1 ? st(i + 1) : dur + 99)} />)}</CapLayer>
   </>;
 };
 const ImageGrid: V = ({s, at, dur}) => {
@@ -69,7 +67,7 @@ const ImageGrid: V = ({s, at, dur}) => {
   const focus = (i: number) => hi(f, settleAt(st(i)), i < n - 1 ? settleAt(st(i + 1)) : dur + 99);
   return <>
     {frames.map((fr, i) => <Frame3D key={fr.key} fr={fr} at={st(i)} dur={dur} variant={M.cell} dir="up" drift={-6} focus={focus(i)} />)}
-    <CapLayer dur={dur} drift={6}>{cards.map((c, i) => <SpecCard key={c.key} c={c} at={st(i) + 8} />)}</CapLayer>
+    <CapLayer offset={6}>{cards.map((c, i) => <SpecCard key={c.key} c={c} at={st(i) + 8} />)}</CapLayer>
   </>;
 };
 const ImageCutout: V = ({s, at, dur}) => {
@@ -78,7 +76,7 @@ const ImageCutout: V = ({s, at, dur}) => {
   return <>
     {P && <Frame3D fr={P} at={a0} dur={dur} variant="depth" dir="up" drift={-8} z={1} />}
     {C && <Frame3D fr={C} at={a0 + 8} dur={dur} variant={M.cutout} dir="up" drift={16} z={3} cutout />}
-    <CapLayer dur={dur}>{cards.map((c, i) => <SpecCard key={c.key} c={c} at={i ? st(i) : settleAt(a0) - 4} />)}</CapLayer>
+    <CapLayer>{cards.map((c, i) => <SpecCard key={c.key} c={c} at={i ? st(i) : settleAt(a0) - 4} />)}</CapLayer>
   </>;
 };
 const wrap = (C: V) => (({s, dur, at}: {s: Shot; dur: number; at: At}) => <C s={s} dur={dur} at={at} />) as V;

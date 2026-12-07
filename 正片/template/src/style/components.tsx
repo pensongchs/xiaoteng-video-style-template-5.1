@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, delayRender,continueRender,cancelRender,Easing, Freeze, interpolateColors, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
+import {AbsoluteFill, delayRender,continueRender,cancelRender,Easing, Freeze, interpolateColors, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import type {Rect} from './grid.ts';
 import {PropertyArt, inferVisual} from './illustrations';
 import {PhotoCutout} from './PhotoCutout';
@@ -125,10 +125,17 @@ export const GlassCard: React.FC<{r: Rect; start: number; tone?: Tone; from?: En
 export const LiveFrameCtx = React.createContext<number | null>(null);
 /** 素材比镜头短时的慢放倍率（0.75–1），由 Demo 按镜头时长与素材时长计算 */
 export const ClipRateCtx = React.createContext<Record<string, number>>({});
-export const LiveVideo: React.FC<{src: string; style: React.CSSProperties; trimStart?: number}> = ({src, style, trimStart = 0}) => {
-  const live = React.useContext(LiveFrameCtx); const rate = React.useContext(ClipRateCtx)[src] ?? 1;
-  const v = <OffthreadVideo src={staticFile(src)} style={style} muted playbackRate={rate} startFrom={Math.round(trimStart * 30)} />;
-  return live == null ? v : <Freeze frame={live}>{v}</Freeze>;
+export const LiveVideo: React.FC<{src: string; style: React.CSSProperties; trimStart?: number; from?: number; nativeVideo?: boolean}> = ({src, style, trimStart = 0, from = 0, nativeVideo = false}) => {
+  const frame = useCurrentFrame();
+  const {fps} = useVideoConfig();
+  const live = React.useContext(LiveFrameCtx);
+  const rate = React.useContext(ClipRateCtx)[src] ?? 1;
+  const trimBefore = Math.round(trimStart * fps);
+  const video = <OffthreadVideo key={`${src}@${trimBefore}`} src={staticFile(src)} style={style} muted
+    pauseWhenBuffering playbackRate={nativeVideo ? 1 : rate} trimBefore={trimBefore} />;
+  // 普通播放用 Sequence 设置素材起点。只在样例的前景退场定格时还原视频时钟。
+  if (live != null && live !== frame) return <Freeze frame={live - from}>{video}</Freeze>;
+  return from === 0 ? video : <Sequence from={from} layout="none" showInTimeline={false}>{video}</Sequence>;
 };
 
 /** 媒体框：描边在内侧 */
@@ -202,11 +209,21 @@ export const Headline: React.FC<{text: string; start?: number; plate?: boolean; 
   </div>;
 };
 
+/** 按最终数字预留宽度，滚动时卡内的数字右边界与单位位置固定。 */
+export const StableNumber: React.FC<{value: string; final: string}> = ({value, final}) =>
+  <span style={{fontVariantNumeric: 'tabular-nums', display: 'inline-grid', textAlign: 'right'}}>
+    <span aria-hidden data-deco style={{gridArea: '1 / 1', visibility: 'hidden'}}>{final}</span>
+    <span style={{gridArea: '1 / 1'}}>{value}</span>
+  </span>;
+
 export const Count: React.FC<{to: number; start: number; dec?: number; sep?: boolean; instant?: boolean}> = ({to, start, dec = 0, sep, instant}) => {
-  const f = useCurrentFrame(); const p = prog(f, start, MOTION.count); const v = instant ? to : to * ease(p);
-  const raw = dec > 0 ? v.toFixed(dec) : Math.round(v).toString();
-  const shown = sep ? raw.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : raw;
-  return <>{shown}</>;
+  const f = useCurrentFrame(); const p = prog(f, start, MOTION.count);
+  const format = (value: number) => {
+    const raw = dec > 0 ? value.toFixed(dec) : Math.round(value).toString();
+    return sep ? raw.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : raw;
+  };
+  const final = format(to);
+  return instant ? <>{final}</> : <StableNumber value={format(to * ease(p))} final={final} />;
 };
 
 export const Bar: React.FC<{ratio: number; start: number; hi?: boolean}> = ({ratio, start, hi}) => {
@@ -226,8 +243,8 @@ export const ExampleMark: React.FC = () => (
 /** 镜头内运镜方向：由 ShotView 注入，背景视差慢于前景 */
 export const CamCtx = React.createContext<{dirX: number; dirY: number; zoom: number; move?: number}>({dirX: 1, dirY: 0, zoom: 1});
 
-/** 随本次素材入画重置背景时钟，前景仍使用原镜头的口播时钟。 */
-export const BackgroundFrameCtx = React.createContext<number | null>(null);
+/** 背景素材起点独立于 MG 的口播时钟。正式实景沿用原始运镜、原速和固定裁切。 */
+export const BackgroundPlaybackCtx = React.createContext({from: 0, nativeVideo: false});
 
 export const Backdrop: React.FC<{src: string; video?: boolean; blur?: number; dark?: number; trimStart?: number;neutral?:boolean}> = ({src, video, blur: _blur = 0, dark = 0.45, trimStart = 0,neutral=false}) => {
   // 背景保留自然色与局部文字保护；开场 neutral 模式不叠暖色罩染。
@@ -235,11 +252,12 @@ export const Backdrop: React.FC<{src: string; video?: boolean; blur?: number; da
   // 镜头内缓慢运镜（视频+静图）：轻推近 + 沿 CamCtx 方向漂移，制造空间感
   const cur = useCurrentFrame();
   const shotFrame = React.useContext(LiveFrameCtx);
-  const mediaFrame = React.useContext(BackgroundFrameCtx);
-  const live = mediaFrame ?? shotFrame ?? cur;
+  const {from, nativeVideo} = React.useContext(BackgroundPlaybackCtx);
+  const {fps} = useVideoConfig();
   const cam = React.useContext(CamCtx);
-  const t = live / 30; // 秒
-  const mv = cam.move ?? 1; // 可选：本期加强运镜（默认 1 = 定版行为）
+  const native = !!video && nativeVideo;
+  const t = native ? 0 : Math.max(0, (shotFrame ?? cur) - from) / fps;
+  const mv = native ? 0 : (cam.move ?? 1);
   const scale = 1.04 + t * 0.008 * cam.zoom * mv; // ~0.8%/s 推近
   const tx = cam.dirX * t * 6 * mv + (mv > 1 ? Math.sin(t * 0.55) * 10 : 0);  // 约 6px/s
   const ty = cam.dirY * t * 4 * mv + (mv > 1 ? Math.cos(t * 0.42) * 6 : 0);
@@ -247,7 +265,7 @@ export const Backdrop: React.FC<{src: string; video?: boolean; blur?: number; da
   const mediaStyle: React.CSSProperties = {width: '100%', height: '100%', objectFit: 'cover', filter, transform: `scale(${scale}) translate(${tx}px, ${ty}px)`, transformOrigin: '50% 45%'};
   return <AbsoluteFill>
     {video
-      ? <LiveFrameCtx.Provider value={live}><LiveVideo src={src} style={mediaStyle} trimStart={trimStart} /></LiveFrameCtx.Provider>
+      ? <LiveVideo src={src} style={mediaStyle} trimStart={trimStart} from={from} nativeVideo={native} />
       : <Img src={staticFile(src)} style={mediaStyle} />}
     <AbsoluteFill style={{background: `rgba(${neutral?'16,22,30':'12,11,10'},${k})`}} />
     {/* 5.0：渐变只留文字一侧（左上标题区）和底部字幕区，中部通透 */}

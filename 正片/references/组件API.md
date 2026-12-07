@@ -7,7 +7,7 @@
 |---|---|---|
 | `Fonts` | 注册阿里巴巴普惠体 Black（标题）、阿里健康体（正文）、Arial Bold（数字） | — |
 | `Backdrop` | 背景（视频或图片）：提亮、压暗、上下渐变压暗；静图会缓慢推近 | `src video blur dark trimStart` |
-| `LiveVideo` / `LiveFrameCtx` | 不受镜头末尾定格影响、一直播放的视频（防顿帧的核心）；素材不够长时按 `ClipRateCtx` 慢放 | `src style trimStart` |
+| `LiveVideo` / `LiveFrameCtx` | 按素材起点连续播放；正式背景按原速，内嵌视频可用 `ClipRateCtx` 慢放 | `src style trimStart from nativeVideo` |
 | `Subtitles` | 烧录字幕（磨砂胶囊 + 当前词高亮），读 episode.json | `ep opts={show,highlight}` |
 | `AnchorCtx` | 本镜动效锚点（帧），版式里用来决定元素入场时刻 | — |
 | `Kicker` | 左上角栏目行（短金线加文字） | `text` |
@@ -46,7 +46,7 @@
 - 颜色：墨黑 `#121110`、暖白 `#F4EEE4`、金 `#D9B26F` / 高光 `#F3D79E`、珊瑚 `#E0715C`（风险）、绿 `#8DB89A`（利好）。
 - 字号：kicker 30、title 80、heroTitle 92、number 150、quote 60、rowTitle 40、body 34、label 28、chip 28、ringValue 52。
 - 动效（帧）：enter16 / shaped18 / soft20 / chip12、stagger5、count32、focus12、freeze 30。标签下限 28，房间名 30。
-- 转场（transitions.tsx）：softPush18 → softZoom16 → driftDissolve16 → liftReveal18（无扫光/过冲），按顺序轮换。
+- 正片按口播切点换镜，MG 组件按自己的锚点入场。样例画廊的转场由 `transitions.tsx` 提供。
 
 ## 暖雾磨砂（GLASS_V6）
 - 唯一来源仍是 `tokens.ts: GLASS_V6`。`glassMat()` 负责卡面：卡内 `blur(26px) saturate(1.3) brightness(1.12)`，香槟填充，深墨字。背景组件 `Backdrop` 不使用这段模糊。
