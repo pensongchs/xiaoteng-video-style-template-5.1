@@ -6,7 +6,7 @@
 import {createHash} from 'node:crypto';
 import {existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync, statSync, unlinkSync, mkdtempSync} from 'node:fs';
 import {join, extname, dirname, resolve} from 'node:path';
-import {tmpdir} from 'node:os';
+import {homedir, tmpdir} from 'node:os';
 import {spawnSync} from 'node:child_process';
 import {ROOT} from './_util.mjs';
 import {probeMedia, videoFiles} from './lib/media-files.mjs';
@@ -17,7 +17,7 @@ const AUTO = {srt: '自动时间码字幕.srt', words: '自动动效时间轴.js
 const fileHash = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 const safeTheme = (name) => name.normalize('NFC').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/\s+/g, '_').replace(/^_+|_+$/g, '');
 
-/** 从当前项目或其上级目录定位本机字幕 3.0；模板工程始终独立于 Skill 安装目录。 */
+/** 保留显式配置与项目内工具，独立工程自动查找用户安装的字幕 3.0。 */
 const findSubtitleTool = () => {
   const override = process.env.XIAOTENG_SUBTITLE_TOOL;
   if (override && existsSync(override)) return {script: override, cwd: ROOT};
@@ -27,19 +27,29 @@ const findSubtitleTool = () => {
     const parent = dirname(cursor);
     if (parent === cursor) break;
   }
+  const skills = [
+    join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'skills'),
+    join(homedir(), '.agents', 'skills'),
+  ];
+  for (const base of skills) {
+    const script = resolve(base, 'generate-timestamped-subtitles', 'scripts', 'run.mjs');
+    if (existsSync(script)) return {script, cwd: ROOT};
+  }
   return null;
 };
 
-/** 仅收到音频时自动调用项目字幕 3.0，并把三份时间码资料放进当期输入目录。 */
+/** 仅收到音频时自动调用字幕 3.0，并把三份时间码资料放进当期输入目录。 */
 const transcribeAudio = (dir, audioPath, name) => {
   const tool = findSubtitleTool();
-  if (!tool) throw Error('episodes 目录只有音频，但当前环境无法访问字幕 3.0。请由当前 AI 使用可用的中文语音识别能力生成 SRT、Remotion Caption JSON 与对齐信息，再运行本步骤；无需向用户索取提示词或字幕。');
+  if (!tool) throw Error('未找到字幕 3.0。请按 5.1 安装说明检查 generate-timestamped-subtitles/scripts/run.mjs 并运行 doctor.mjs。');
   const temp = mkdtempSync(join(tmpdir(), 'xiaoteng-subtitle-3-'));
   try {
-    const run = spawnSync(process.execPath, [tool.script, audioPath, name, temp, '--fps', '30'], {cwd: tool.cwd, stdio: 'inherit'});
-    if (run.error) throw Error(`字幕 3.0 无法运行：${run.error.message}。请由当前 AI 改用可用的中文语音识别能力生成对应资料后继续。`);
-    if (run.status !== 0) throw Error(`字幕 3.0 运行失败（退出码 ${run.status ?? '未知'}）。请由当前 AI 改用可用的中文语音识别能力生成对应资料后继续。`);
-    const prefix = safeTheme(name);
+    // 3.0 Skill 默认打包 ZIP，制作工程直接读取三份文件。
+    const theme = /\p{Script=Han}/u.test(name) ? name : '本期文案';
+    const run = spawnSync(process.execPath, [tool.script, audioPath, theme, temp, '--fps', '30', '--loose'], {cwd: tool.cwd, stdio: 'inherit'});
+    if (run.error) throw Error(`字幕 3.0 无法运行：${run.error.message}。请检查字幕入口及运行环境。`);
+    if (run.status !== 0) throw Error(`字幕 3.0 运行失败（退出码 ${run.status ?? '未知'}）。请按上方报错检查字幕依赖和模型。`);
+    const prefix = safeTheme(theme);
     const generated = [
       [join(temp, `${prefix}_自动时间码字幕.srt`), join(dir, AUTO.srt)],
       [join(temp, `${prefix}_自动动效时间轴.json`), join(dir, AUTO.words)],

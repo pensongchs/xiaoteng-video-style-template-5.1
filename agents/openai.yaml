@@ -1,4 +1,4 @@
 interface:
   display_name: "小滕视频风格模板5.1"
   short_description: "制作小滕5.1风格片头、正片或整片（墨蓝电光、小卡组合、冰蓝字幕）"
-  default_prompt: "使用 $xiaoteng-video-style-template-5-1。先按文案和真实时间码确定每段实景、图卡主体和 MG 触发点。视频逐段匹配，Codex 调用 ImageGen 生成实际需要的图片。片头用首句主题、语义抠图和红章。同步正式分镜后直接渲染，检查成片一次。"
+  default_prompt: "使用 $xiaoteng-video-style-template-5-1。仅有音频时由 prepare 自动调用 $generate-timestamped-subtitles。按文案和真实时间码确定每段实景、图卡主体和 MG 触发点。视频逐段匹配，Codex 调用 ImageGen 生成实际需要的图片。片头用首句主题、语义抠图和红章。同步正式分镜后直接渲染，检查成片一次。"

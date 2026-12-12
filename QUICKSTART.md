@@ -10,6 +10,8 @@
 
 ## 首次准备
 
+Codex 同时安装 5.1 和[时间码字幕生成工具 3.0](https://github.com/pensongchs/shijianma-zimu-shengcheng-gongju-3.0)（`generate-timestamped-subtitles`），按[安装与运行](references/安装与运行.md)检查字幕环境。
+
 需要 Node ≥ 22.18、npm、FFmpeg、ffprobe 和 Chromium。若还没有当期工程，用模板的 `scripts/create-project.mjs` 在安装目录之外建立；用户上传的原始音频保持只读，复制到当期 `episodes/期名/`。
 
 ```bash
@@ -20,7 +22,7 @@ npm run setup
 
 ## 每期制作
 
-AI 将唯一音频只读复制到 `episodes/期名/`。没有 SRT/JSON 时，`prepare` 自动调用上级项目内的字幕 3.0，生成并保存句级字幕、逐词时间轴和完整音频对齐信息；如果当前运行环境无法访问或运行本地 3.0，则由当前 AI 使用可用语音识别能力生成同样的输入资料后继续。用户无须移动文件、执行命令或补交资料。
+AI 将唯一音频只读复制到 `episodes/期名/`。没有 SRT/JSON 时，`prepare` 自动调用项目内或已安装的字幕 3.0 Skill，生成并保存句级字幕、逐词时间轴和完整音频对齐信息；如果当前运行环境无法访问或运行本地 3.0，则由当前 AI 使用可用语音识别能力生成同样的输入资料后继续。用户无须移动文件、执行命令或补交资料。
 
 ```bash
 npm run episode -- prepare 期名

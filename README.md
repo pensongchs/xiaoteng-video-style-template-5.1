@@ -8,7 +8,7 @@
 
 | 工具 | 启用方式 |
 | --- | --- |
-| Codex | 以含 `SKILL.md` 的完整目录安装为 Skill。 |
+| Codex | 一次安装本模板和[时间码字幕生成工具 3.0](https://github.com/pensongchs/shijianma-zimu-shengcheng-gongju-3.0)，各取仓库根目录。按[安装与运行](references/安装与运行.md)检查两项，制作时只选 5.1。 |
 | WorkBuddy | 用本地技能包导入完整目录并启用 Skill。见[WorkBuddy 技能说明](https://cloud.tencent.com/document/product/1831/134432)。 |
 | DeepSeek Harness | 将完整目录放入 Harness 可发现的项目或用户 Skill 目录；当前 Harness 支持 `.agents/skills/` 和 `.dsh/skills/`。见[官方 Skill 文件系统说明](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/skill)。 |
 
