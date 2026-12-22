@@ -4,7 +4,6 @@ import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import {createHash} from 'node:crypto';
 import {homedir} from 'node:os';
-import {ensurePreviewAudio} from './preview-audio.mjs';
 const require=createRequire(import.meta.url),root=resolve(dirname(fileURLToPath(import.meta.url)),'..');
 const major=Number(process.versions.node.split('.')[0]);if(major<22)throw Error('需要Node≥22.18');
 require('./runtime.cjs').prepareDependencies();
@@ -30,5 +29,4 @@ await new Promise((ok,no)=>{const r=require('node:child_process').spawnSync(proc
 const renderer=require('@remotion/renderer');let browser=process.env.REMOTION_BROWSER_EXECUTABLE;
 if(!browser){const b=await renderer.ensureBrowser({chromeMode:'headless-shell'});browser=b.path;}
 if(!existsSync(browser))throw Error('渲染浏览器不可用');mkdirSync(join(root,'.runtime'),{recursive:true});writeFileSync(join(root,'.runtime/browser.json'),JSON.stringify({path:browser},null,2));
-ensurePreviewAudio(root);
 console.log('共享依赖、字体与渲染浏览器已就绪');

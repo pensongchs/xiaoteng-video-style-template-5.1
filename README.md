@@ -4,11 +4,13 @@
 
 ## 跨工具启用
 
+**仅安装、部署或更新时，核对 Skill 入口文件后即完成。** 不需要音频，不建工程，不运行测试或播放、渲染样片。收到当期音频后再准备制作环境。
+
 完整导入并启用 `xiaoteng-video-style-template-5-1` 后，用户直接发送配音蜂音频；每次制作不需要额外操作提示词、文案、SRT 或字幕包。确保 Skill 可读取模板工程、执行本地命令和联网取材。
 
 | 工具 | 启用方式 |
 | --- | --- |
-| Codex | 一次安装本模板和[时间码字幕生成工具 3.0](https://github.com/pensongchs/shijianma-zimu-shengcheng-gongju-3.0)，各取仓库根目录。按[安装与运行](references/安装与运行.md)检查两项，制作时只选 5.1。 |
+| Codex | 一次安装本模板和[时间码字幕生成工具 3.0](https://github.com/pensongchs/shijianma-zimu-shengcheng-gongju-3.0)，各取仓库根目录。按[安装与运行](references/安装与运行.md)核对两个 Skill 的入口文件，制作时只选 5.1。 |
 | WorkBuddy | 用本地技能包导入完整目录并启用 Skill。见[WorkBuddy 技能说明](https://cloud.tencent.com/document/product/1831/134432)。 |
 | DeepSeek Harness | 将完整目录放入 Harness 可发现的项目或用户 Skill 目录；当前 Harness 支持 `.agents/skills/` 和 `.dsh/skills/`。见[官方 Skill 文件系统说明](https://github.com/deepseek-ai/deepseek-harness/tree/master/packages/skill)。 |
 

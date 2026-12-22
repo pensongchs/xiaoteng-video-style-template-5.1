@@ -8,9 +8,11 @@
 
 先检查当前模型实际可用的工具：有生图能力时默认生成所需图卡；没有时按相同主体和构图要求联网查找高清、可使用原图。实景视频仍按台词逐段查找、核对来源和规格。
 
-## 首次准备
+## 安装或更新 Skill
 
-Codex 同时安装 5.1 和[时间码字幕生成工具 3.0](https://github.com/pensongchs/shijianma-zimu-shengcheng-gongju-3.0)（`generate-timestamped-subtitles`），按[安装与运行](references/安装与运行.md)检查字幕环境。
+Codex 同时安装 5.1 和[时间码字幕生成工具 3.0](https://github.com/pensongchs/shijianma-zimu-shengcheng-gongju-3.0)（`generate-timestamped-subtitles`），按[安装与运行](references/安装与运行.md)核对入口文件后即结束。无需提供音频，不建工程、不运行测试、不播放或渲染样片。
+
+## 收到当期音频后准备工程
 
 需要 Node ≥ 22.18、npm、FFmpeg、ffprobe 和 Chromium。若还没有当期工程，用模板的 `scripts/create-project.mjs` 在安装目录之外建立；用户上传的原始音频保持只读，复制到当期 `episodes/期名/`。
 
