@@ -1,4 +1,4 @@
 interface:
   display_name: "小滕风格模板6.5"
   short_description: "实景融合风五材质杂志美学＋融合字幕3.0＋17类抓耳音效，单音频自动成片（16:9 Remotion）"
-  default_prompt: "使用 $xiaoteng-style-template-6-5。仅安装或更新时装好 Skill 即停止，不测试、不制作。先阅读 SKILL.md 和 references/ 下的规范手册。接收用户音频后，用 create-project.mjs 在用户工作目录建项（不污染 Skill 目录），运行 npm run setup 与 npm run captions 完成字幕 3.0 零漂移对轨，校对同音词与违禁词后，按五材质交替（暖象牙/烟熏古铜/孔雀翡翠/暖炭黑曜石/朱砂漆红）和前 1 分钟 2–4 秒微节拍编写 src/episode.json，选用 20 款内置场景与数据可视化模块，现搜现下 100% 正放零重复实景视频与配图，运行 npm run build:audio 合成 17 类抓耳实录音效与 5 阶录音室配乐，通过 npm run plan:check 和 npm run stills 抽帧目检后，执行 npm run render 同时交付独立 SRT 字幕和带字幕的 1080p MP4 成片。"
+  default_prompt: "使用 $xiaoteng-style-template-6-5。安装或更新时只装 6.5，按跨工具运行指南自动补齐本机依赖，运行 npm run setup:whisper 后报告结果并停止。不另装字幕 Skill 或 Remotion 插件，不测试、不制作。先阅读 SKILL.md 和 references/ 下的规范手册。接收用户音频后，用 create-project.mjs 在用户工作目录建项（不污染 Skill 目录），运行 npm run setup 与 npm run captions 完成字幕 3.0 零漂移对轨，校对同音词与违禁词后，按五材质交替（暖象牙/烟熏古铜/孔雀翡翠/暖炭黑曜石/朱砂漆红）和前 1 分钟 2–4 秒微节拍编写 src/episode.json，选用 20 款内置场景与数据可视化模块，现搜现下 100% 正放零重复实景视频与配图，运行 npm run build:audio 合成 17 类抓耳实录音效与 5 阶录音室配乐，通过 npm run plan:check 和 npm run stills 抽帧目检后，执行 npm run render 同时交付独立 SRT 字幕和带字幕的 1080p MP4 成片。"

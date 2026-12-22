@@ -5,7 +5,7 @@ description: 小滕风格模板6.5（实景融合风五材质杂志美学＋融�
 
 # 小滕风格模板 6.5（v6.5.0）
 
-**仅安装、部署或更新时**，只将本仓库根目录作为一个 Skill 安装到 `xiaoteng-style-template-6-5`。字幕 3.0 已内置。报告安装结果后立即结束，不运行测试、创建工程、安装制作依赖、下载模型、播放或渲染样片。以下制作步骤仅在收到当期口播素材后执行。
+**安装、部署或更新时**，只装 `xiaoteng-style-template-6-5`。字幕 3.0 已内置，不安装独立字幕 Skill。Remotion 插件由学员在 Codex 插件中心安装，不代装或更新插件。请在目标电脑执行[本地依赖安装清单](references/跨工具运行指南_Codex.md)，先补齐系统工具，再在安装目录运行 `npm run setup:whisper`，一次准备运行包、字体、渲染浏览器、Whisper.cpp 和多语言 small 模型。报告安装结果和缺项后停止，不建视频工程、不运行测试、不转写或渲染。以下制作步骤仅在收到当期口播素材后执行。
 
 > **核心定位**：源自实景融合风 V2 定版美学（《2027年楼市真实信号：12·7高层会议拆解》），把**五材质杂志级质感、前 1 分钟高频微节拍、无框/紧致数据与曲线可视化、17 类抓耳实录音效**以及**时间码字幕生成工具 3.0** 完整融为一体。  
 > **单音频即入口**：在本 Skill 启用的对话（Codex / Antigravity / 其他兼容 Agent）中，用户只需丢入 **1 个口播音频或视频文件**（无需额外提供文案稿、SRT、时间轴或提示词），自动拟定中文主题，完成字幕后直接继续制作，一次交付同名 SRT 字幕和带字幕的 1080p MP4 成片。
@@ -52,8 +52,8 @@ node "<SKILL_ROOT>/scripts/create-project.mjs" "<PROJECT_ROOT>"
 cd "<PROJECT_ROOT>"
 npm run setup
 ```
-- `npm run setup` 自动完成：优先复用 `~/.codex/shared-node-dependencies/ensure.mjs`（若无则 `npm install`）、按 `scripts/resources.json` 下载并 SHA256 校验 4 款免费商用字体（`HealthReg.ttf`、`HealthBold.ttf`、`PHBlack.woff2`、`JCSong.ttf`）、检测 `ffmpeg`/`ffprobe`。
-- 若本机尚未安装 Whisper.cpp，首次 `npm run captions` 会自动通过 `@remotion/install-whisper-cpp` 下载 1.5.5 与 `small` 多语言模型到 `~/.cache/xiaoteng-template-6-5/whisper.cpp/`（也可提前执行 `npm run setup:whisper`）。
+- 当期工程的 `npm run setup` 复用安装时准备好的本机运行包和字体，检查 FFmpeg 与 ffprobe。
+- 语音识别与渲染使用已安装的本地依赖。换电脑或缺失缓存时，按[安装清单](references/跨工具运行指南_Codex.md)补齐缺项。
 
 ### 第 2 步：单音频一键对轨（内置字幕 3.0 引擎）
 收到用户的单个音频或视频文件（如 `口播.mp3` / `原片.MP4`）后，直接运行：

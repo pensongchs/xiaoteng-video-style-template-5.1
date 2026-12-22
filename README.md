@@ -65,25 +65,28 @@
 
 ## 安装或更新
 
-复制下面的指令发给 Codex。
+先在 Codex 插件中心安装 Remotion 插件，再将下面整段指令发给 Codex。
 
 ```text
-请从 https://github.com/pensongchs/xiaoteng-style-template-6.5 安装或更新「小滕风格模板6.5」Skill，使用仓库根目录，安装目录名为 xiaoteng-style-template-6-5。只安装这一个 Skill，完成后告诉我结果并停止。不运行测试，不创建工程，不安装制作依赖，不下载模型，不生成或播放样片。
+请从 https://github.com/pensongchs/xiaoteng-style-template-6.5 安装或更新「小滕风格模板6.5」，使用仓库根目录，安装目录名为 xiaoteng-style-template-6-5。
+只安装这一个 Skill。字幕 3.0 已内置，不另装字幕 Skill。Remotion 插件由我在 Codex 插件中心安装，请勿代装插件。
+请读取 SKILL.md 和 references/跨工具运行指南_Codex.md 的安装清单，在我这台电脑上自动下载并安装缺少的必要依赖，包括 Node.js、npm、FFmpeg、ffprobe、模板运行包、渲染浏览器、字体、Whisper.cpp 和多语言 small 模型。复用已有的兼容文件，保留本地配置。
+安装完成后只报告结果和未完成项，立即停止。不创建视频工程，不运行测试，不转写音频，不生成或播放样片。
 ```
 
-字幕 3.0 已内置，无需单独安装。制作依赖在收到当期素材后按需准备。
+上面的指令只装 6.5 和[本机制作依赖](references/跨工具运行指南_Codex.md)。首次安装需要联网，系统可能要求确认权限。
 
 ## 每期制作
 
 选中「小滕风格模板6.5」，上传一份口播音频并发送。无需另发提示词、文案或字幕包。模板自动生成时间码字幕，校对后继续取材、编排和渲染，一次交付同名的 SRT 字幕和带字幕的 1080p MP4 成片。
 
-### 收到当期素材后使用的工程命令
+### 安装与制作命令
 
 | 命令 | 作用 |
 |---|---|
 | `node <SKILL_ROOT>/scripts/create-project.mjs <工程目录>` | 在工作目录新建独立单期工程（不污染 Skill 目录） |
 | `npm run setup` | 自动安装依赖（优先复用 Codex 共享组）＋SHA256 下载 4 款免费商用字体＋检查 FFmpeg |
-| `npm run setup:whisper` | 预安装 Whisper.cpp 1.5.5 与 `small` 多语言模型（首次 `captions` 也会自动触发） |
+| `npm run setup:whisper` | 在 Skill 目录部署本机运行包、字体、渲染浏览器和字幕识别环境 |
 | `npm run captions -- "<音频路径>" "<中文主题>" [--zip]` | **内置字幕 3.0**：0ms 提取无损原声、计算逐帧音浪、输出 SRT/JSON/对齐信息与校对草稿 |
 | `npm run fetch:media` | 按 `work/media-plan.json` 现搜现下 1080p 正放实景视频与配图，自动生成目检接触表 |
 | `npm run build:audio` | 自动缓存并混音 **17 类抓耳实录音效 ＋ 5 阶录音室配乐**，峰值对齐 ±1 帧 |
@@ -103,4 +106,4 @@
 - **字幕 3.0 与正放实景取材**：[references/字幕3.0与素材取材指南.md](references/字幕3.0与素材取材指南.md)
 - **Codex / 跨平台运行指南**：[references/跨工具运行指南_Codex.md](references/跨工具运行指南_Codex.md)
 
-> 仓库遵循干净打包原则：**不提交 `node_modules`、字体二进制、Whisper 模型、缓存音频、stock 视频或渲染成片**；全部运行依赖与免费商用资源均在 `npm run setup`、`npm run captions`、`npm run build:audio` 时自动下载校验并本地缓存复用。
+> 仓库遵循干净打包原则：**不提交 `node_modules`、字体二进制、Whisper 模型、缓存音频、stock 视频或渲染成片**；安装时由目标电脑的 Codex 下载运行依赖，制作时按内容准备素材。

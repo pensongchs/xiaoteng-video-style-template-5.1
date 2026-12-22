@@ -26,6 +26,7 @@ fs.mkdirSync(projectRoot, {recursive: true});
 
 const copyItems = [
   'package.json',
+  'package-lock.json',
   'tsconfig.json',
   'remotion.config.ts',
   '.gitignore',

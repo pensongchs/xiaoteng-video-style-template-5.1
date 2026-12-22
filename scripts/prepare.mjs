@@ -16,7 +16,7 @@
  *   npm run captions -- "/完整路径/口播音频.mp3" "当期中文主题" [--fps 30] [--zip] [--auto-install-whisper]
  */
 import fs from 'node:fs';
-import os from 'node:os';
+import {resolveWhisper} from './whisper.mjs';
 import path from 'node:path';
 import {execFileSync, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
@@ -47,57 +47,6 @@ function parseCli(argv) {
     fps,
     zip,
     autoInstallWhisper,
-  };
-}
-
-function findExistingWhisper() {
-  const exeName = process.platform === 'win32' ? 'main.exe' : 'main';
-  const envExe = process.env.WHISPER_BIN;
-  const envModel = process.env.WHISPER_MODEL;
-  if (envExe && envModel && fs.existsSync(envExe) && fs.existsSync(envModel)) {
-    return {whisperExecutable: envExe, modelPath: envModel};
-  }
-
-  const candidates = [
-    path.join(os.homedir(), '.cache', 'xiaoteng-template-6-5', 'whisper.cpp'),
-    path.join(rootDir, 'runtime', 'whisper.cpp'),
-  ];
-
-  // Walk upward to reuse local workspace Subtitle 3.0 runtime if available
-  let cur = rootDir;
-  for (let i = 0; i < 6; i++) {
-    candidates.push(path.join(cur, 'outputs', '字幕转时间码工具', 'runtime', 'whisper.cpp'));
-    const parent = path.dirname(cur);
-    if (parent === cur) break;
-    cur = parent;
-  }
-
-  for (const dir of candidates) {
-    const exe = path.join(dir, exeName);
-    const model = path.join(dir, 'ggml-small.bin');
-    if (fs.existsSync(exe) && fs.existsSync(model)) {
-      return {whisperExecutable: exe, modelPath: model};
-    }
-  }
-  return null;
-}
-
-async function resolveWhisper(autoInstall) {
-  const found = findExistingWhisper();
-  if (found) return found;
-  if (!autoInstall) {
-    throw new Error('未找到 Whisper.cpp 1.5.5 与 ggml-small.bin。请先运行 npm run setup:whisper，或通过环境变量 WHISPER_BIN / WHISPER_MODEL 指定路径。');
-  }
-  const cacheDir = path.join(os.homedir(), '.cache', 'xiaoteng-template-6-5', 'whisper.cpp');
-  console.log('→ 本机尚未缓存 Whisper.cpp，正在自动下载 Whisper.cpp 1.5.5 与 small 多语言模型（仅首次需要）...');
-  const {installWhisperCpp, downloadWhisperModel} = await import('@remotion/install-whisper-cpp');
-  fs.mkdirSync(cacheDir, {recursive: true});
-  await installWhisperCpp({to: cacheDir, version: '1.5.5'});
-  await downloadWhisperModel({model: 'small', folder: cacheDir});
-  const exeName = process.platform === 'win32' ? 'main.exe' : 'main';
-  return {
-    whisperExecutable: path.join(cacheDir, exeName),
-    modelPath: path.join(cacheDir, 'ggml-small.bin'),
   };
 }
 
@@ -163,7 +112,7 @@ async function main() {
   }
 
   console.log(`=== 小滕风格模板 6.5 · 字幕 3.0 单音频对轨 ===`);
-  const {whisperExecutable, modelPath} = await resolveWhisper(opts.autoInstallWhisper);
+  const {whisperExecutable, modelPath} = await resolveWhisper(rootDir, opts.autoInstallWhisper);
 
   const subDir = path.join(rootDir, 'subtitles');
   const workDir = path.join(rootDir, 'work');
