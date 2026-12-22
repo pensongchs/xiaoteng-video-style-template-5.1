@@ -1,0 +1,218 @@
+{
+  "schemaVersion": "6.5.0",
+  "episodeId": "demo_template_6_5_sample",
+  "title": "小滕风格模板6.5 · 版式参考",
+  "fps": 30,
+  "totalFrames": 540,
+  "isDemo": true,
+  "brand": {
+    "name": "",
+    "tagline": "用常识看懂数据 · 帮你做理性判断",
+    "openingBadge": "TEMPLATE 6.5 · 多材质实景科普引擎"
+  },
+  "audio": {
+    "bgmStages": [
+      {
+        "startSec": 0,
+        "endSec": 6,
+        "track": "silent_descent",
+        "offsetSec": 0,
+        "gain": 0.18,
+        "label": "开场悬念"
+      },
+      {
+        "startSec": 6,
+        "endSec": 14,
+        "track": "driving_ambition",
+        "offsetSec": 4,
+        "gain": 0.20,
+        "label": "数据推进"
+      },
+      {
+        "startSec": 14,
+        "endSec": 18,
+        "track": "dreaming_big",
+        "offsetSec": 0,
+        "gain": 0.22,
+        "label": "暖象牙片尾"
+      }
+    ],
+    "sfxEvents": [
+      {"frame": 2, "cat": "fast_swoosh", "gain": 0.68, "note": "片头第1拍大标题拉幕"},
+      {"frame": 14, "cat": "glass_tick", "gain": 0.70, "note": "建筑竖棱铭牌入位"},
+      {"frame": 52, "cat": "whoosh_air", "gain": 0.68, "note": "片头第2拍反问大标题切入"},
+      {"frame": 94, "cat": "bass_drop", "gain": 0.90, "note": "压轴主标题砸落"},
+      {"frame": 98, "cat": "magic_sweep", "gain": 0.72, "note": "主标题香槟金扫光"},
+      {"frame": 148, "cat": "fast_swoosh", "gain": 0.65, "note": "转场进3D柱图"},
+      {"frame": 170, "cat": "glass_tick", "gain": 0.72, "note": "柱1出现"},
+      {"frame": 195, "cat": "glass_tick", "gain": 0.72, "note": "柱2出现"},
+      {"frame": 225, "cat": "coin_sparkle", "gain": 0.85, "note": "反转正柱冲顶"},
+      {"frame": 298, "cat": "whoosh_air", "gain": 0.65, "note": "转场进暖象牙阶梯"},
+      {"frame": 320, "cat": "type_tick", "gain": 0.68, "note": "阶梯1"},
+      {"frame": 348, "cat": "type_tick", "gain": 0.68, "note": "阶梯2"},
+      {"frame": 376, "cat": "drum_stamp", "gain": 0.82, "note": "阶梯3"},
+      {"frame": 418, "cat": "magic_sweep", "gain": 0.75, "note": "切暖象牙片尾"},
+      {"frame": 486, "cat": "chime_ok", "gain": 0.85, "note": "点击关注提示"}
+    ]
+  },
+  "chapters": [
+    {"id": "ch1", "navLabel": "01 数据反转", "startFrame": 150, "endFrame": 300, "accentTone": "vermilion"},
+    {"id": "ch2", "navLabel": "02 底层落差", "startFrame": 300, "endFrame": 420, "accentTone": "jade"}
+  ],
+  "scenes": [
+    {
+      "id": "s0_open",
+      "module": "openingHook",
+      "startFrame": 0,
+      "endFrame": 150,
+      "inTransition": "none",
+      "outTransition": "opticalZoomIn",
+      "primarySurface": "bronze",
+      "subtitleTone": "gold",
+      "impacts": [{"at": 94, "power": 14, "dur": 12}],
+      "backdrop": {"src": "ambient:duskGold", "kind": "image", "scrim": "balancedCenter"},
+      "props": {
+        "titleBeats": [
+          {
+            "at": 2,
+            "eyebrow": "深度观察 · 实景融合引擎",
+            "title": "楼市底层逻辑拆解",
+            "accentWord": "底层逻辑",
+            "tone": "gold",
+            "subPlate": {
+              "at": 14,
+              "text": "行业背景 · 五材质杂志美学",
+              "surface": "vermilion",
+              "tone": "vermilion"
+            }
+          },
+          {
+            "at": 52,
+            "eyebrow": "核心视角 · 理性判断",
+            "title": "关键变化藏在哪？",
+            "tone": "gold"
+          }
+        ],
+        "heroSlam": {
+          "at": 94,
+          "kicker": "DEMO · 电影级片头大标题演示",
+          "title": "实景融合风模板 6.5",
+          "accentWord": "6.5",
+          "subTag": "单音频输入 · 自动对轨 · 广播级成片",
+          "subSurface": "bronze"
+        }
+      }
+    },
+    {
+      "id": "s1_bars",
+      "module": "divergingBar3D",
+      "startFrame": 150,
+      "endFrame": 300,
+      "inTransition": "opticalZoomIn",
+      "outTransition": "slideLeft",
+      "primarySurface": "obsidian",
+      "subtitleTone": "jade",
+      "impacts": [{"at": 225, "power": 12, "dur": 10}],
+      "backdrop": {"src": "ambient:warmCharcoal", "kind": "image"},
+      "props": {
+        "titleBeforeTwist": "核心数据：正负双向对比演示",
+        "accentBeforeTwist": "双向对比",
+        "titleAfterTwist": "冰火反转：结构分化一目了然",
+        "accentAfterTwist": "结构分化",
+        "sourceBadge": "示例指标 · 3D 零轴立体柱状图（示意）",
+        "twistAt": 212,
+        "illustrative": true,
+        "contrastBadges": {
+          "at": 236,
+          "negLabel": "传统项承压",
+          "posLabel": "新动能放量"
+        },
+        "takeawayCard": {
+          "at": 248,
+          "title": "无框悬浮于实景之上",
+          "sub": "负柱齐平零轴 · 正柱冲顶"
+        },
+        "bars": [
+          {"at": 170, "title": "示例指标甲", "sub": "同比回落", "value": -21.6},
+          {"at": 195, "title": "示例指标乙", "sub": "阶段承压", "value": -13.7},
+          {"at": 225, "title": "示例指标丙", "sub": "逆势增长", "value": 11.4}
+        ]
+      }
+    },
+    {
+      "id": "s2_ladder",
+      "module": "economistLadder3D",
+      "startFrame": 300,
+      "endFrame": 420,
+      "inTransition": "slideLeft",
+      "outTransition": "opticalZoomOut",
+      "primarySurface": "ivory",
+      "subtitleTone": "vermilion",
+      "backdrop": {"src": "ambient:emeraldNight", "kind": "image"},
+      "props": {
+        "title": "暖象牙纸卡：三阶变化清晰呈现",
+        "accentWord": "三阶变化",
+        "accentTone": "vermilion",
+        "sheetHeader": "示例统计 · 经济学人风暖象牙 3D 阶梯图",
+        "illustrative": true,
+        "bars": [
+          {"at": 320, "label": "第一阶段", "sub": "示例基数", "value": 5.3, "displayValue": "+5.3%", "tone": "jade", "connectorToNext": "逐级收窄"},
+          {"at": 348, "label": "第二阶段", "sub": "示例传导", "value": 3.6, "displayValue": "+3.6%", "tone": "amber", "connectorToNext": "明显承压"},
+          {"at": 376, "label": "第三阶段", "sub": "示例终端", "value": 1.0, "displayValue": "+1.0%", "tone": "vermilion"}
+        ]
+      }
+    },
+    {
+      "id": "s3_outro",
+      "module": "ivoryMagazineOutro",
+      "startFrame": 420,
+      "endFrame": 540,
+      "inTransition": "opticalZoomOut",
+      "outTransition": "none",
+      "primarySurface": "ivory",
+      "lightSubtitle": true,
+      "subtitleTone": "vermilion",
+      "backdrop": {"src": "ambient:lightIvory", "kind": "image", "scrim": "lightOutro"},
+      "props": {
+        "kicker": "NEXT · 持续追踪关键信号",
+        "title": "单音频直出杂志级科普成片",
+        "accentWord": "杂志级",
+        "previewCard": {
+          "at": 432,
+          "title": "模板 6.5 内置能力",
+          "badge": "开箱即用",
+          "items": [
+            {"label": "融合字幕 3.0 零漂移对轨", "surface": "bronze"},
+            {"label": "17 类抓耳音效与母带限幅", "surface": "jade"}
+          ]
+        },
+        "ctaButton": {
+          "at": 450,
+          "clickAt": 486,
+          "beforeLabel": "+ 关注 · 下期拆解不迷路",
+          "afterLabel": "✓ 已关注 · 新动静马上拆解",
+          "secondaryPill": "点赞收藏 · 评论区聊聊你怎么看"
+        },
+        "closingNote": "用常识看懂数据 · 帮你做理性判断",
+        "summaryCard": {
+          "eyebrow": "TEMPLATE 6.5",
+          "quote": "告别千篇一律灰蓝框\n用质感留住观众",
+          "sub": "暖象牙 · 古铜金 · 孔雀绿 · 朱砂红",
+          "points": [
+            "五材质杂志视觉交替推进",
+            "前 1 分钟高频微节拍守门"
+          ],
+          "footerLabel": "EDITORIAL BRIEF"
+        }
+      }
+    }
+  ],
+  "captions": [
+    {"id": 1, "startFrame": 6, "endFrame": 88, "text": "五材质高级美学 每三秒一个快节奏节拍", "hl": ["五材质", "快节奏"]},
+    {"id": 2, "startFrame": 90, "endFrame": 148, "text": "五材质模板6.5 单音频即可一键成片", "hl": ["6.5", "一键成片"]},
+    {"id": 3, "startFrame": 152, "endFrame": 222, "text": "无框立体柱状图 直接悬浮在高清实景之上", "hl": ["无框立体柱状图"]},
+    {"id": 4, "startFrame": 224, "endFrame": 298, "text": "反转数据配星辉音效 一眼看懂冰火分化", "hl": ["反转数据", "冰火分化"]},
+    {"id": 5, "startFrame": 302, "endFrame": 418, "text": "暖象牙印刷质感图表 告别单调沉闷灰蓝框", "hl": ["暖象牙", "灰蓝框"]},
+    {"id": 6, "startFrame": 424, "endFrame": 534, "text": "杂志级双栏片尾 马上开始你的第一期", "hl": ["杂志级双栏片尾"]}
+  ]
+}

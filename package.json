@@ -1,0 +1,33 @@
+{
+  "name": "xiaoteng-style-template-6-5",
+  "private": true,
+  "type": "module",
+  "version": "6.5.0",
+  "description": "小滕风格模板6.5：实景融合风五材质杂志美学＋17类抓耳音效＋融合字幕3.0的单音频一键成片模板（Remotion 4 / Codex & Antigravity 通用）",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "setup:whisper": "node scripts/setup.mjs --whisper",
+    "captions": "node scripts/prepare.mjs",
+    "fetch:media": "node scripts/fetch-media.mjs",
+    "build:audio": "node scripts/build-audio.mjs",
+    "plan:check": "node scripts/plan-check.mjs",
+    "stills": "node scripts/render-stills.mjs",
+    "render": "node scripts/render.mjs",
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.484",
+    "@remotion/cli": "4.0.484",
+    "@remotion/install-whisper-cpp": "4.0.484",
+    "@remotion/renderer": "4.0.484",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "remotion": "4.0.484"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}

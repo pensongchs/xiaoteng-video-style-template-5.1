@@ -1,0 +1,41 @@
+{
+  "revision": "6.5.0-2026-12-12",
+  "fonts": [
+    {
+      "id": "HealthReg",
+      "family": "AlibabaHealth",
+      "weight": 400,
+      "target": "public/fonts/HealthReg.ttf",
+      "url": "https://raw.githubusercontent.com/pensongchs/xiaoteng-video-style-template-5.0/e33b7f0898d28b502e68fa291c2378a6cf7dcdf5/%E6%AD%A3%E7%89%87/template/public/fonts/AlibabaHealthFont2.0CN-45R.ttf",
+      "sha256": "f912d45485197d2e276acef24c88d9923e0edfbda78bfcbe8e4198cf65702f11",
+      "license": "阿里巴巴普惠体 / 阿里健康体（免费商用）"
+    },
+    {
+      "id": "HealthBold",
+      "family": "AlibabaHealth",
+      "weight": 700,
+      "target": "public/fonts/HealthBold.ttf",
+      "url": "https://raw.githubusercontent.com/pensongchs/xiaoteng-video-style-template-5.0/e33b7f0898d28b502e68fa291c2378a6cf7dcdf5/%E6%AD%A3%E7%89%87/template/public/fonts/AlibabaHealthFont2.0CN-85B.ttf",
+      "sha256": "96178b55ee17b1d0f498866c86d4231cd740b2a9752af8e6aaf4bc626ff97bcb",
+      "license": "阿里巴巴普惠体 / 阿里健康体（免费商用）"
+    },
+    {
+      "id": "PHBlack",
+      "family": "PHBlack",
+      "weight": 900,
+      "target": "public/fonts/PHBlack.woff2",
+      "url": "https://raw.githubusercontent.com/pensongchs/xiaoteng-video-style-template-5.0/e33b7f0898d28b502e68fa291c2378a6cf7dcdf5/%E6%AD%A3%E7%89%87/template/public/fonts/AlibabaPuHuiTi-Black.woff2",
+      "sha256": "1fa399f44312f086bad6b1bfc127780cb46cdc88772f07bef65965a8a98d12f1",
+      "license": "阿里巴巴普惠体 3.0 Black（免费商用）"
+    },
+    {
+      "id": "JCSong",
+      "family": "JCSong",
+      "weight": 700,
+      "target": "public/fonts/JCSong.ttf",
+      "url": "https://raw.githubusercontent.com/pensongchs/xiaoteng-video-style-template-5.0/e33b7f0898d28b502e68fa291c2378a6cf7dcdf5/%E7%89%87%E5%A4%B4/assets/workspace/public/fonts/JiangChengLvDongSong.ttf",
+      "sha256": "1a5ebfbd5908b94558c1067e1656b6509f4c04c06bf4a4615d3ad3b5c68eadcb",
+      "license": "江城律动宋（免费商用）"
+    }
+  ]
+}
